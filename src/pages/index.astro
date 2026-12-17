@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { getProjects } from '../lib/work';
+
+const projects = await getProjects();
+---
+
+<Base>
+  <h1 class="sr-only">Work</h1>
+  <WorkGrid projects={projects} />
+</Base>

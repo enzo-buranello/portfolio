@@ -1,0 +1,56 @@
+---
+import * as icons from 'simple-icons';
+import { tools } from '../data/site';
+
+type Icon = { path: string; hex: string };
+const items = tools.map((tool) => {
+  const key = `si${tool.icon[0].toUpperCase()}${tool.icon.slice(1)}`;
+  const icon = (icons as unknown as Record<string, Icon>)[key];
+  if (!icon) throw new Error(`Unknown icon: ${tool.icon}`);
+  return { ...tool, icon };
+});
+---
+
+<ul class="tools" aria-label="Tools I use">
+  {
+    items.map((tool) => (
+      <li class="tool" style={`--brand: #${tool.icon.hex}`} title={tool.name}>
+        <svg viewBox="0 0 24 24" role="img" aria-label={tool.name}>
+          <path d={tool.icon.path} />
+        </svg>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-10);
+  }
+
+  .tool {
+    display: grid;
+    place-items: center;
+    width: var(--tool);
+    height: var(--tool);
+    border-radius: var(--r-s);
+    background: var(--brand);
+    filter: grayscale(1);
+    transition:
+      filter var(--t-ui) var(--ease),
+      transform var(--t-ui) var(--ease);
+  }
+
+  .tool:hover {
+    filter: none;
+    transform: translateY(var(--lift));
+  }
+
+  svg {
+    width: 60%;
+    height: 60%;
+    fill: var(--c-bg);
+  }
+</style>

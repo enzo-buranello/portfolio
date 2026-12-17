@@ -1,0 +1,56 @@
+---
+interface Props {
+  back: { href: string; label: string } | null;
+}
+const { back } = Astro.props;
+---
+
+<a
+  class="back ui-link"
+  href={back?.href ?? '/'}
+  data-back
+  data-visible={back ? '' : undefined}
+  inert={!back}
+  ><span aria-hidden="true">←</span> <span data-back-label>{back?.label ?? 'Work'}</span></a
+>
+
+<style>
+  .back {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + var(--s-24));
+    padding: var(--s-6) var(--s-10);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+    color: var(--c-text);
+    background: var(--c-soft);
+    border-radius: var(--r-s);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--t-fade) var(--ease),
+      visibility 0s linear var(--t-fade),
+      color var(--t-ui) var(--ease);
+  }
+
+  .back[data-visible] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--t-fade) var(--ease),
+      color var(--t-ui) var(--ease);
+  }
+
+  @media (max-width: 767px) {
+    .back {
+      position: static;
+      display: none;
+    }
+
+    .back[data-visible] {
+      display: inline-block;
+      margin-bottom: var(--s-16);
+    }
+  }
+</style>

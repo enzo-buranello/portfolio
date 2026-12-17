@@ -1,0 +1,35 @@
+---
+import { getEntry } from 'astro:content';
+import { projectUrl } from '../lib/work';
+
+interface Props {
+  project: string;
+}
+const entry = await getEntry('work', Astro.props.project);
+if (!entry) throw new Error(`Unknown project: ${Astro.props.project}`);
+---
+
+<a class="plink" href={projectUrl(entry.id)}
+  ><slot /><span class="meta">&nbsp;({entry.data.hoverLabel} <span aria-hidden="true">↗</span>)</span></a
+>
+
+<style>
+  .plink {
+    color: var(--c-text);
+  }
+
+  .meta {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    vertical-align: bottom;
+    white-space: nowrap;
+    color: var(--c-muted);
+    transition: max-width var(--t-link) var(--ease);
+  }
+
+  .plink:hover .meta,
+  .plink:focus-visible .meta {
+    max-width: var(--meta-max);
+  }
+</style>

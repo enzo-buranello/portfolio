@@ -1,0 +1,73 @@
+---
+import Media from './Media.astro';
+import { resolveMedia } from '../lib/media';
+import { projectUrl, type Project } from '../lib/work';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+const { project, eager } = Astro.props;
+const { title, platform, year, cover } = project.data;
+---
+
+<li class="card reveal">
+  <a class="ui-link" href={projectUrl(project.id)} data-card>
+    <div class="cover">
+      <Media media={resolveMedia(cover)} sizes="(max-width: 767px) 100vw, 346px" widths={[346, 692, 1040]} eager={eager} />
+    </div>
+    <h2 class="title">{title}</h2>
+    <p class="meta">{platform} · {year}</p>
+  </a>
+</li>
+
+<style>
+  a {
+    display: block;
+  }
+
+  .cover {
+    aspect-ratio: var(--cover-ratio);
+    border-radius: var(--r-l);
+    background: var(--c-soft);
+    overflow: hidden;
+    margin-bottom: var(--s-16);
+  }
+
+  .cover :global(img),
+  .cover :global(video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--t-zoom) var(--ease);
+  }
+
+  a:hover .cover :global(img),
+  a:hover .cover :global(video) {
+    transform: scale(var(--zoom));
+  }
+
+  .title {
+    font-size: var(--fs-m);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-ui);
+    color: var(--c-text);
+    transition: color var(--t-ui) var(--ease);
+  }
+
+  a:hover .title {
+    color: var(--c-accent);
+  }
+
+  .meta {
+    font-size: var(--fs-s);
+    line-height: var(--lh-ui);
+    color: var(--c-muted);
+  }
+</style>
+
+<script>
+  import { initCards } from '../scripts/cards';
+
+  document.addEventListener('astro:page-load', initCards);
+</script>

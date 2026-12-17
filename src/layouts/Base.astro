@@ -1,0 +1,46 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { ClientRouter, fade } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip ui-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <Nav />
+      <main id="main" class="page" transition:animate={fade({ duration: '200ms' })}>
+        <slot />
+      </main>
+    </div>
+    <script>
+      import { initRevealFallback } from '../scripts/reveal';
+
+      document.addEventListener('astro:page-load', initRevealFallback());
+    </script>
+  </body>
+</html>

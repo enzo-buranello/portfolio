@@ -1,0 +1,27 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '../lib/work';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+---
+
+<ul class="grid">
+  {projects.map((project, i) => <ProjectCard project={project} eager={i < 2} />)}
+</ul>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-48) var(--s-24);
+  }
+
+  @media (max-width: 767px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import { site } from '../data/site';
+
+const external = [
+  { label: 'LinkedIn', href: site.links.linkedin },
+  { label: 'GitHub', href: site.links.github },
+  { label: 'CV', href: site.links.cv },
+];
+---
+
+<span class="contact-links">
+  <button type="button" class="copy ui-link" data-copy={site.email} aria-label={`Copy email address ${site.email}`}>
+    <span data-copy-label>Email</span>
+  </button>
+  {
+    external.map((link) => (
+      <>
+        <span aria-hidden="true"> · </span>
+        <a class="ui-link" href={link.href} target="_blank" rel="noopener">
+          {link.label}{' '}<span aria-hidden="true">↗</span>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </>
+    ))
+  }
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</span>
+
+<style>
+  .copy[data-copied] {
+    color: var(--c-accent);
+  }
+</style>
+
+<script>
+  import { initCopy } from '../scripts/copy';
+
+  initCopy();
+</script>

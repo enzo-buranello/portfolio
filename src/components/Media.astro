@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import type { Media } from '../lib/media';
+
+interface Props {
+  media: Media | null;
+  alt?: string;
+  sizes: string;
+  widths: number[];
+  eager?: boolean;
+}
+const { media, alt = '', sizes, widths, eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+---
+
+{media?.kind === 'image' && <Image src={media.image} alt={alt} widths={widths} sizes={sizes} loading={loading} />}
+{
+  media?.kind === 'gif' && (
+    <img src={media.src} alt={alt} width={media.width} height={media.height} loading={loading} decoding="async" />
+  )
+}
+{media?.kind === 'video' && <video src={media.src} muted loop playsinline preload="metadata" aria-label={alt || undefined} data-video />}

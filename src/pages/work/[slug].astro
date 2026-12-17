@@ -1,0 +1,129 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import { resolveMedia } from '../../lib/media';
+import { getProjects, projectUrl, type Project } from '../../lib/work';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+const { project, next } = Astro.props;
+const { title, summary, platform, year, role, cover } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary}>
+  <article>
+    <header>
+      <h1 class="title">{title}</h1>
+      <p class="summary measure">{summary}</p>
+      <p class="meta">{platform} · {year} · {role}</p>
+    </header>
+
+    <div class="cover">
+      <Media media={resolveMedia(cover)} alt={`${title} cover`} sizes="(max-width: 767px) 100vw, 715px" widths={[715, 1430]} eager />
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="next reveal" aria-label="Next project">
+      <a class="ui-link" href={projectUrl(next.id)}>Next project <span aria-hidden="true">→</span></a>
+      <span class="next-title">{next.data.title}</span>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .title {
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .summary {
+    margin-top: var(--s-8);
+    color: var(--c-muted);
+  }
+
+  .meta {
+    margin-top: var(--s-16);
+    font-size: var(--fs-s);
+    color: var(--c-muted);
+  }
+
+  .cover {
+    margin-top: var(--s-48);
+    aspect-ratio: var(--cover-ratio);
+    border-radius: var(--r-l);
+    background: var(--c-soft);
+    overflow: hidden;
+  }
+
+  .cover :global(img),
+  .cover :global(video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .prose {
+    margin-top: var(--s-96);
+  }
+
+  .prose :global(h2:not(:first-child)) {
+    margin-top: var(--s-96);
+  }
+
+  .prose :global(h2) {
+    font-size: var(--fs-m);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-ui);
+    margin-bottom: var(--s-8);
+    scroll-margin-top: var(--s-48);
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    max-width: var(--measure);
+  }
+
+  .prose :global(p + p),
+  .prose :global(p + ul),
+  .prose :global(ul + p) {
+    margin-top: var(--s-16);
+  }
+
+  .prose :global(ul) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-8) var(--s-24);
+  }
+
+  .next {
+    display: flex;
+    gap: var(--s-10);
+    margin-top: var(--s-120);
+  }
+
+  .next a {
+    font-weight: var(--fw-medium);
+  }
+
+  .next-title {
+    color: var(--c-muted);
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import { place } from '../data/site';
+---
+
+<figure class="live">
+  <div
+    class="map reveal"
+    data-map
+    data-lng={place.lng}
+    data-lat={place.lat}
+    data-zoom={place.zoom}
+    data-name={place.name}
+    data-tz={place.timeZone}
+    role="region"
+    aria-label={`Map of ${place.name}, France`}
+  >
+  </div>
+  <figcaption class="caption reveal"><slot /></figcaption>
+</figure>
+
+<style>
+  .map {
+    position: relative;
+    aspect-ratio: var(--map-ratio);
+    border-radius: var(--r-xl);
+    background: var(--c-soft);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .caption {
+    margin-top: var(--s-24);
+    font-size: var(--fs-m);
+    line-height: var(--lh-body);
+  }
+
+  .map :global(.pin-wrap) {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    pointer-events: none;
+  }
+
+  .map :global(.pin) {
+    position: relative;
+    flex: none;
+    width: var(--pin);
+    height: var(--pin);
+    border-radius: var(--r-full);
+    background: var(--c-accent);
+  }
+
+  .map :global(.pin::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--c-accent-glow);
+    animation: pulse var(--t-pulse) var(--ease) infinite;
+  }
+
+  .map :global(.pin-label) {
+    padding: var(--s-6) var(--s-10);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+    color: var(--c-text);
+    background: var(--c-bg);
+    border-radius: var(--r-s);
+    white-space: nowrap;
+  }
+
+  .map :global(.pin-label [data-extra]) {
+    color: var(--c-muted);
+  }
+
+  .map :global(.maplibregl-ctrl-group) {
+    box-shadow: none;
+    border-radius: var(--r-s);
+    overflow: hidden;
+  }
+
+  .map :global(.maplibregl-ctrl-group button + button) {
+    border-top-color: var(--c-line);
+  }
+
+  .map :global(.maplibregl-ctrl-attrib) {
+    font-size: var(--fs-xs);
+  }
+
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { mountMap } from '../scripts/map';
+
+  document.addEventListener('astro:page-load', () => {
+    const el = document.querySelector<HTMLElement>('[data-map]');
+    if (!el) return;
+    let unmount = () => {};
+    const io = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        unmount = await mountMap(el);
+      },
+      { rootMargin: '200px' },
+    );
+    io.observe(el);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect();
+        unmount();
+      },
+      { once: true },
+    );
+  });
+</script>
