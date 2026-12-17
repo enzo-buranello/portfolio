@@ -57,7 +57,8 @@ export function initNav() {
     const state = navState(pathname);
     side.querySelectorAll<HTMLElement>('[data-top]').forEach((a) => setCurrent(a, a.dataset.top === state.top));
     side.querySelectorAll<HTMLElement>('[data-project]').forEach((a) => setCurrent(a, a.dataset.project === state.project));
-    setOpen(side.querySelector('[data-sub="work"]'), state.top === '/');
+    setOpen(side.querySelector('[data-sub="work"]'), !!state.project);
+    side.querySelectorAll<HTMLElement>('[data-item]').forEach((li) => (li.hidden = li.dataset.item !== state.project));
     side.querySelectorAll<HTMLElement>('.l1 > li > .sub').forEach((s) => setOpen(s, s.dataset.sub === state.project));
 
     const back = side.querySelector<HTMLAnchorElement>('[data-back]');

@@ -1,0 +1,108 @@
+---
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+const external = [
+  { label: 'LinkedIn', href: site.links.linkedin },
+  { label: 'GitHub', href: site.links.github },
+  { label: 'CV', href: withBase(site.links.cv) },
+];
+---
+
+<div class="contact">
+  <button
+    type="button"
+    class="trigger ui-link"
+    popovertarget="contact-pop"
+    aria-controls="contact-pop"
+    aria-expanded="false"
+    data-contact-trigger
+  >
+    Contact
+  </button>
+  <div id="contact-pop" class="pop" popover aria-label="Contact" data-contact-pop>
+    <ul>
+      <li>
+        <button type="button" class="ui-link" data-copy={site.email} aria-label={`Copy email address ${site.email}`}>
+          <span data-copy-label>Email</span>
+        </button>
+        <span class="sr-only" aria-live="polite" data-copy-status></span>
+      </li>
+      {
+        external.map((link) => (
+          <li>
+            <a class="ui-link" href={link.href} target="_blank" rel="noopener">
+              {link.label} <span aria-hidden="true">↗</span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .contact {
+    position: fixed;
+    bottom: var(--s-40);
+    z-index: 2;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+  }
+
+  .trigger {
+    color: var(--c-muted);
+  }
+
+  .trigger:hover,
+  .trigger[aria-expanded='true'] {
+    color: var(--c-accent);
+  }
+
+  .pop {
+    position: fixed;
+    inset: auto;
+    left: var(--pop-left, 0);
+    bottom: calc(var(--pop-bottom, 0px) + var(--s-8));
+    margin: 0;
+    padding: var(--s-12);
+    border: 0;
+    border-radius: var(--r-m);
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+  }
+
+  .pop::backdrop {
+    background: var(--c-veil);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .pop :global([data-copied]) {
+    color: var(--c-accent);
+  }
+
+  @media (max-width: 767px) {
+    .contact {
+      left: var(--bp-pad);
+      padding: var(--s-6) var(--s-10);
+      margin-left: calc(-1 * var(--s-10));
+      background: var(--c-bg);
+      border-radius: var(--r-s);
+    }
+  }
+</style>
+
+<script>
+  import { initCopy } from '../scripts/copy';
+  import { initContact } from '../scripts/contact';
+
+  initCopy();
+  initContact();
+</script>

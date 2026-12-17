@@ -1,6 +1,6 @@
 ---
 import BackButton from './BackButton.astro';
-import ContactDock from './ContactDock.astro';
+import Contact from './Contact.astro';
 import { getProjects, getSections, projectUrl } from '../lib/work';
 import { navState } from '../lib/nav-state';
 import { withBase } from '../lib/url';
@@ -23,11 +23,11 @@ const current = (on: boolean) => (on ? 'page' : undefined);
         </li>
         <li>
           <a class="ui-link n0" href={withBase('/')} data-top="/" aria-current={current(state.top === '/')}>Work</a>
-          <div class="sub" data-sub="work" {...open(state.top === '/')}>
+          <div class="sub" data-sub="work" {...open(!!state.project)}>
             <ul class="l1">
               {
                 projects.map((p) => (
-                  <li>
+                  <li data-item={p.id} hidden={state.project !== p.id}>
                     <a class="ui-link n1" href={projectUrl(p.id)} data-project={p.id} aria-current={current(state.project === p.id)}>
                       {p.title}
                     </a>
@@ -54,7 +54,7 @@ const current = (on: boolean) => (on ? 'page' : undefined);
       </ul>
     </nav>
   </div>
-  <ContactDock />
+  <Contact />
 </aside>
 
 <style>

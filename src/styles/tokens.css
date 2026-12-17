@@ -7,19 +7,24 @@
   --c-soft: #f3f3f3;
   --c-accent: #ff4f1a;
   --c-accent-glow: rgb(255 79 26 / 0.35);
+  --c-veil: rgb(243 243 243 / 0.8);
 
   /* Type */
   --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-features: 'ss01', 'cv11';
+  --fs-2xs: 12px;
   --fs-xs: 14px;
   --fs-s: 15px;
   --fs-m: 17px;
+  --fs-body: 18px;
   --fs-l: 24px;
   --fs-xl: 28px;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --lh-tight: 1.2;
-  --lh-body: 1.35;
+  --lh-hook: 1.3;
+  --lh-body: 1.6;
   --lh-ui: 1.3;
   --tracking-tight: -0.01em;
   --underline-offset: 0.2em;
@@ -27,6 +32,7 @@
 
   /* Space */
   --s-2: 2px;
+  --s-4: 4px;
   --s-6: 6px;
   --s-8: 8px;
   --s-10: 10px;
@@ -35,42 +41,53 @@
   --s-24: 24px;
   --s-40: 40px;
   --s-48: 48px;
+  --s-56: 56px;
   --s-96: 96px;
   --s-120: 120px;
   --s-top: 183px;
 
   /* Layout */
-  --shell: 1018px;
-  --nav-col: 272px;
+  --shell: 1120px;
+  --nav-col: 323px;
   --nav-col-min: 160px;
   --nav-top: 384px;
   --col: 715px;
   --measure: 600px;
+  --measure-hook: 640px;
   --bp-pad: 24px;
   --photo: 83px;
-  --tool: 24px;
+  --tool: 28px;
+  --tool-overlap: -8px;
+  --tool-gap: 8px;
+  --ring: 2px;
+  --app-icon: 18px;
+  --bubble-gap: 10px;
+  --bubble-rise: 4px;
   --pin: 12px;
   --map-ratio: 715 / 316;
   --cover-ratio: 4 / 3;
   --dock-h: 56px;
 
   /* Radius */
+  --r-xs: 5px;
   --r-s: 8px;
   --r-m: 12px;
   --r-l: 16px;
   --r-xl: 24px;
+  --r-pill: 99px;
   --r-full: 999px;
 
   /* Motion */
+  --t-bubble: 180ms;
   --t-fade: 200ms;
   --t-sub: 250ms;
+  --t-spread: 250ms;
   --t-ui: 150ms;
-  --t-link: 350ms;
   --t-zoom: 400ms;
   --t-pulse: 2.4s;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --zoom: 1.03;
-  --lift: -2px;
   --reveal-from: 0.12;
-  --meta-max: 16em;
+  --reveal-span: 0.45;
 }

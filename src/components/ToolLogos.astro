@@ -11,13 +11,16 @@ const items = tools.map((tool) => {
 });
 ---
 
-<ul class="tools" aria-label="Tools I use">
+<ul class="tools" aria-label="Tools I use" style={`--n: ${items.length}`} data-tools>
   {
-    items.map((tool) => (
-      <li class="tool" style={`--brand: #${tool.icon.hex}`} title={tool.name}>
+    items.map((tool, i) => (
+      <li class="tool" style={`--brand: #${tool.icon.hex}; --i: ${i}`}>
         <svg viewBox="0 0 24 24" role="img" aria-label={tool.name}>
           <path d={tool.icon.path} />
         </svg>
+        <span class="tip" aria-hidden="true">
+          {tool.name}
+        </span>
       </li>
     ))
   }
@@ -25,27 +28,35 @@ const items = tools.map((tool) => {
 
 <style>
   .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-10);
+    --step: calc(var(--tool-gap) - var(--tool-overlap));
+    display: inline-flex;
+    transition: padding var(--t-spread) var(--ease-out);
+  }
+
+  .tools:hover {
+    padding-right: calc((var(--n) - 1) * var(--step));
   }
 
   .tool {
+    position: relative;
+    z-index: calc(var(--n) - var(--i));
     display: grid;
     place-items: center;
+    flex: none;
     width: var(--tool);
     height: var(--tool);
     border-radius: var(--r-s);
     background: var(--brand);
-    filter: grayscale(1);
-    transition:
-      filter var(--t-ui) var(--ease),
-      transform var(--t-ui) var(--ease);
+    outline: var(--ring) solid var(--c-bg);
+    transition: transform var(--t-spread) var(--ease-out);
   }
 
-  .tool:hover {
-    filter: none;
-    transform: translateY(var(--lift));
+  .tool + .tool {
+    margin-left: var(--tool-overlap);
+  }
+
+  .tools:hover .tool {
+    transform: translateX(calc(var(--i) * var(--step)));
   }
 
   svg {
@@ -53,4 +64,41 @@ const items = tools.map((tool) => {
     height: 60%;
     fill: var(--c-bg);
   }
+
+  .tip {
+    position: absolute;
+    bottom: calc(100% + var(--s-8));
+    left: 50%;
+    padding: var(--s-4) var(--s-8);
+    font-size: var(--fs-2xs);
+    line-height: var(--lh-ui);
+    color: var(--c-bg);
+    background: var(--c-text);
+    border-radius: var(--r-pill);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity var(--t-ui) var(--ease-out);
+  }
+
+  .tools[data-spread] .tool:hover .tip {
+    opacity: 1;
+  }
 </style>
+
+<script>
+  const spread = getComputedStyle(document.documentElement).getPropertyValue('--t-spread');
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-tools]').forEach((list) => {
+      let timer = 0;
+      list.addEventListener('pointerenter', () => {
+        timer = window.setTimeout(() => (list.dataset.spread = ''), parseFloat(spread));
+      });
+      list.addEventListener('pointerleave', () => {
+        clearTimeout(timer);
+        delete list.dataset.spread;
+      });
+    });
+  });
+</script>
