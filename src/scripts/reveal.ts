@@ -62,11 +62,12 @@ function indexLines(block: Block) {
 export function initReveal() {
   if (reduce.matches) return () => {};
 
-  const blocks: Block[] = [...document.querySelectorAll<HTMLElement>(BLOCKS)].map((el) => ({
+  const blocks: Block[] = [...document.querySelectorAll<HTMLElement>(`${BLOCKS}, [data-focus]`)].map((el) => ({
     el,
     text: el.dataset.reveal !== 'fade',
     words: [],
-    revealed: false,
+    // Focus-only blocks (name, title) skip the arrival.
+    revealed: el.hasAttribute('data-focus'),
   }));
   if (!blocks.length) return () => {};
 
@@ -124,6 +125,7 @@ export function initReveal() {
   fonts.then(() => {
     if (!alive) return;
     for (const block of blocks) {
+      if (block.revealed) continue;
       if (block.text) {
         block.words = wrapWords(block.el);
         indexLines(block);
@@ -145,8 +147,9 @@ export function initReveal() {
       },
       { rootMargin: `0px 0px -${Math.round((1 - TRIGGER) * 100)}% 0px` },
     );
-    blocks.forEach((b) => observer!.observe(b.el));
+    blocks.filter((b) => !b.revealed).forEach((b) => observer!.observe(b.el));
     ready = true;
+    request();
 
     addEventListener('scroll', request, { passive: true });
     addEventListener('resize', onResize, { passive: true });
