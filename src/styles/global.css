@@ -161,6 +161,9 @@ a:hover {
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--t-fog) var(--ease);
+  /* Own compositor layer: fading never repaints the page beneath. */
+  will-change: opacity;
+  contain: strict;
 }
 
 .fog[data-on] {
@@ -186,13 +189,6 @@ a:hover {
 
   .fog-bottom {
     height: var(--fog-bottom-m);
-  }
-}
-
-/* Reading focus: smooth the scroll-linked block opacity */
-@media (prefers-reduced-motion: no-preference) {
-  :is(.reveal, .prose > *, [data-reveal-children] > *, [data-focus]) {
-    transition: opacity var(--t-focus) linear;
   }
 }
 

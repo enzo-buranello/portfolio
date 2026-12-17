@@ -16,7 +16,7 @@ const EDGE = 0.25;
 const FOCUS_TOP = 0.3;
 const FOCUS_TRAVEL = 0.6;
 
-type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean };
+type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean; o: number };
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -72,6 +72,7 @@ export function initReveal() {
     words: [],
     // Focus-only blocks (name, title) skip the arrival.
     revealed: el.hasAttribute('data-focus'),
+    o: -1,
   }));
   if (!blocks.length) return () => {};
 
@@ -92,11 +93,13 @@ export function initReveal() {
     const t = Math.min(1, scrollY / (vh * FOCUS_TRAVEL));
     const atStart = 1 - t * t * (3 - 2 * t);
     const line = vh * (0.5 - (0.5 - FOCUS_TOP) * atStart);
-    for (const block of blocks) {
-      const r = block.el.getBoundingClientRect();
+    // Read every rect first, then write, so the loop never forces a style/layout pass per block.
+    const rects = blocks.map((b) => b.el.getBoundingClientRect());
+    blocks.forEach((block, i) => {
+      const r = rects[i];
       if (!block.revealed) {
         // Covers jumps past a block, and blocks still in the bottom 15% at the page end.
-        if (!ready || (r.top >= vh * TRIGGER && !(atBottom && r.top < vh))) continue;
+        if (!ready || (r.top >= vh * TRIGGER && !(atBottom && r.top < vh))) return;
         observer?.unobserve(block.el);
         reveal(block, 0);
       }
@@ -106,8 +109,12 @@ export function initReveal() {
       let o = Math.max(FOCUS_MIN, 1 - FOCUS_GAIN * d);
       const target = scrollY + centre - mid;
       if (target > max || block === last) o += (1 - o) * toBottom;
+      // Quantised, and written only on change: blocks at rest cost nothing while scrolling.
+      o = Math.round(o * 100) / 100;
+      if (o === block.o) return;
+      block.o = o;
       block.el.style.opacity = String(o);
-    }
+    });
   };
   const request = () => {
     if (!frame) frame = requestAnimationFrame(focus);

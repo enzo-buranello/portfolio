@@ -103,8 +103,10 @@
   --zoom: 1.03;
   --t-reveal: 700ms;
   --t-fog: 200ms;
-  --t-focus: 240ms;
   --t-map: 240ms;
+  --t-map-open: 600ms;
+  --t-reveal-ui: 300ms;
+  --t-reveal-ui-delay: 200ms;
   --t-line: 70ms;
   --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
   --rv-rise: 12px;

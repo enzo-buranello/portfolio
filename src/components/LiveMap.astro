@@ -24,8 +24,12 @@ import { place } from '../data/site';
 </figure>
 
 <style>
+  /* --spare: half the room kept for the growth (set in JS); --open: how much of it shows. */
   .stage {
+    --spare: 0px;
+    --open: 0px;
     position: relative;
+    display: flow-root;
   }
 
   .map {
@@ -36,13 +40,58 @@ import { place } from '../data/site';
     background: var(--c-soft);
     overflow: hidden;
     isolation: isolate;
+    margin-block: calc(-1 * var(--spare));
+    clip-path: inset(calc(var(--spare) - var(--open)) 0 round var(--r-xl));
     transition:
       height var(--t-map) var(--ease),
-      margin var(--t-map) var(--ease);
+      clip-path var(--t-map-open) var(--ease);
   }
 
-  .map[data-dragging] {
+  /* Page end reached: open to full height */
+  .stage[data-open] {
+    --open: var(--spare);
+  }
+
+  .stage[data-dragging] .map {
     transition: none;
+  }
+
+  /* Keep the map controls on the visible edges of the clip */
+  .map :global(.maplibregl-ctrl-top-right) {
+    transform: translateY(calc(var(--spare) - var(--open)));
+  }
+
+  .map :global(:is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left)) {
+    transform: translateY(calc(var(--open) - var(--spare)));
+  }
+
+  .map :global(:is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left)) {
+    transition: transform var(--t-map-open) var(--ease);
+  }
+
+  /* Map details (zoom, place label) and the handle only appear once the page end is reached */
+  .map :global(:is(.maplibregl-ctrl-top-right, .pin-label)),
+  .handle {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--t-reveal-ui) var(--ease),
+      visibility 0s linear var(--t-reveal-ui),
+      transform var(--t-map-open) var(--ease);
+  }
+
+  .stage[data-open] .map :global(:is(.maplibregl-ctrl-top-right, .pin-label)),
+  .stage[data-open] .handle {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--t-reveal-ui) var(--ease) var(--t-reveal-ui-delay),
+      visibility 0s,
+      transform var(--t-map-open) var(--ease);
+  }
+
+  .stage[data-open] .handle {
+    opacity: 0.4;
   }
 
   /* Corner handle, just outside the bottom-right corner */
@@ -55,8 +104,7 @@ import { place } from '../data/site';
     cursor: ns-resize;
     touch-action: none;
     color: var(--c-muted);
-    opacity: 0.4;
-    transition: opacity var(--t-ui) var(--ease);
+    transform: translateY(var(--open));
   }
 
   .handle::before {
@@ -69,10 +117,10 @@ import { place } from '../data/site';
     border-bottom-right-radius: var(--r-xl);
   }
 
-  .handle:hover,
-  .handle:focus-visible,
-  .stage:has(.map[data-dragging]) .handle {
+  .stage[data-open] .handle:is(:hover, :focus-visible),
+  .stage[data-dragging] .handle {
     opacity: 1;
+    transition-delay: 0s;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -158,9 +206,10 @@ import { place } from '../data/site';
 
   document.addEventListener('astro:page-load', () => {
     const el = document.querySelector<HTMLElement>('[data-map]');
+    const stage = el?.parentElement;
     const handle = document.querySelector<HTMLElement>('[data-map-handle]');
-    if (!el || !handle) return;
-    const stopStage = initMapStage(el, handle);
+    if (!el || !stage || !handle) return;
+    const stopStage = initMapStage(stage, el, handle);
     let unmount = () => {};
     const io = new IntersectionObserver(
       async ([entry]) => {

@@ -1,6 +1,8 @@
 import { createPin } from './live';
 
 const STYLE = 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
+// Retina is plenty for a map this size; 3x phones would render 2.25x the pixels for no visible gain.
+const MAX_PIXEL_RATIO = 2;
 
 export async function mountMap(el: HTMLElement) {
   const [{ Map, Marker, NavigationControl, setWorkerUrl }, { default: workerUrl }] = await Promise.all([
@@ -19,6 +21,7 @@ export async function mountMap(el: HTMLElement) {
     dragRotate: false,
     pitchWithRotate: false,
     attributionControl: { compact: true },
+    pixelRatio: Math.min(devicePixelRatio, MAX_PIXEL_RATIO),
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();

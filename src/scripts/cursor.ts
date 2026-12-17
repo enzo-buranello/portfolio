@@ -85,9 +85,14 @@ export function initCursor() {
     update(e.target);
     if (card) follow();
   };
-  // Scrolling moves cards under a still pointer.
+  // Scrolling moves cards under a still pointer. One hit test per frame at most.
+  let hit = 0;
   const onScroll = () => {
-    if (seen) update(document.elementFromPoint(px, py));
+    if (!seen || hit) return;
+    hit = requestAnimationFrame(() => {
+      hit = 0;
+      update(document.elementFromPoint(px, py));
+    });
   };
   const onDown = () => {
     if (card && !reduce.matches) el.dataset.press = '';
@@ -107,6 +112,7 @@ export function initCursor() {
   return () => {
     hide();
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(hit);
     frame = 0;
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerdown', onDown);
