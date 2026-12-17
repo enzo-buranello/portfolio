@@ -82,14 +82,15 @@ export function initReveal() {
     const vh = innerHeight;
     const mid = vh / 2;
     const max = document.documentElement.scrollHeight - vh;
-    const toBottom = max <= 0 ? 1 : Math.min(1, Math.max(0, 1 - (max - scrollY) / (vh * EDGE)));
+    const atBottom = max <= 0 || scrollY + vh >= document.documentElement.scrollHeight - 2;
+    const toBottom = atBottom ? 1 : Math.min(1, Math.max(0, 1 - (max - scrollY) / (vh * EDGE)));
     const toTop = Math.min(1, Math.max(0, 1 - scrollY / (vh * EDGE)));
     const last = blocks[blocks.length - 1];
     for (const block of blocks) {
       const r = block.el.getBoundingClientRect();
       if (!block.revealed) {
-        // Covers jumps past a block, which the observer does not report.
-        if (!ready || r.top >= vh * TRIGGER) continue;
+        // Covers jumps past a block, and blocks still in the bottom 15% at the page end.
+        if (!ready || (r.top >= vh * TRIGGER && !(atBottom && r.top < vh))) continue;
         observer?.unobserve(block.el);
         reveal(block, 0);
       }

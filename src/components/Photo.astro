@@ -11,9 +11,9 @@ const { src, alt = 'Portrait of Enzo Buranello' } = Astro.props;
 
 {
   src ? (
-    <Image class="photo" src={src} alt={alt} width={83} height={83} densities={[1, 2]} loading="eager" />
+    <Image class="photo" src={src} alt={alt} width={83} height={83} densities={[1, 2]} loading="eager" data-focus />
   ) : (
-    <div class="photo" aria-hidden="true" />
+    <div class="photo" aria-hidden="true" data-focus />
   )
 }
 
