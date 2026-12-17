@@ -1,0 +1,165 @@
+// Two layers per block:
+// 1. Arrival (once): text rises line by line in masks; visuals fade up. Written on the words / children.
+// 2. Reading focus (scroll-linked, reversible): opacity from distance to the viewport centre. Written on the block.
+
+const BLOCKS = '.reveal, .prose > *, [data-reveal-children] > *';
+const SKIP = '.sr-only, [data-rv-skip], svg, img, video, picture';
+const FIRST_DELAY = 150;
+const FONT_TIMEOUT = 1000;
+const RESIZE_DEBOUNCE = 150;
+const TRIGGER = 0.85;
+const FOCUS_MIN = 0.35;
+const FOCUS_GAIN = 1.3;
+const EDGE = 0.25;
+
+type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean };
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+function wrapWords(root: HTMLElement) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node.nodeValue?.trim() && !node.parentElement?.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+
+  const words: HTMLElement[] = [];
+  for (const node of nodes) {
+    const frag = document.createDocumentFragment();
+    for (const part of node.nodeValue!.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        frag.append(part);
+        continue;
+      }
+      const mask = document.createElement('span');
+      const word = document.createElement('span');
+      mask.className = 'w';
+      word.textContent = part;
+      mask.append(word);
+      frag.append(mask);
+      words.push(word);
+    }
+    node.replaceWith(frag);
+  }
+  return words;
+}
+
+function indexLines(block: Block) {
+  let line = -1;
+  let last = -Infinity;
+  for (const word of block.words) {
+    const top = Math.round((word.parentElement as HTMLElement).getBoundingClientRect().top);
+    if (top > last + 2) {
+      line++;
+      last = top;
+    }
+    word.style.setProperty('--line', String(line));
+  }
+}
+
+export function initReveal() {
+  if (reduce.matches) return () => {};
+
+  const blocks: Block[] = [...document.querySelectorAll<HTMLElement>(BLOCKS)].map((el) => ({
+    el,
+    text: el.dataset.reveal !== 'fade',
+    words: [],
+    revealed: false,
+  }));
+  if (!blocks.length) return () => {};
+
+  let alive = true;
+  let ready = false;
+  let frame = 0;
+  let resizeTimer = 0;
+  let observer: IntersectionObserver | null = null;
+
+  const focus = () => {
+    frame = 0;
+    const vh = innerHeight;
+    const mid = vh / 2;
+    const max = document.documentElement.scrollHeight - vh;
+    const toBottom = max <= 0 ? 1 : Math.min(1, Math.max(0, 1 - (max - scrollY) / (vh * EDGE)));
+    const toTop = Math.min(1, Math.max(0, 1 - scrollY / (vh * EDGE)));
+    const last = blocks[blocks.length - 1];
+    for (const block of blocks) {
+      const r = block.el.getBoundingClientRect();
+      if (!block.revealed) {
+        // Covers jumps past a block, which the observer does not report.
+        if (!ready || r.top >= vh * TRIGGER) continue;
+        observer?.unobserve(block.el);
+        reveal(block, 0);
+      }
+      const centre = r.top + r.height / 2;
+      const d = Math.abs(centre - mid) / (0.5 * vh);
+      let o = Math.max(FOCUS_MIN, 1 - FOCUS_GAIN * d);
+      const target = scrollY + centre - mid;
+      if (target > max || block === last) o += (1 - o) * toBottom;
+      else if (target < 0) o += (1 - o) * toTop;
+      block.el.style.opacity = String(o);
+    }
+  };
+  const request = () => {
+    if (!frame) frame = requestAnimationFrame(focus);
+  };
+
+  const reveal = (block: Block, delay: number) => {
+    block.revealed = true;
+    block.el.style.setProperty('--rv-delay', `${delay}ms`);
+    block.el.dataset.rv = 'in';
+    request();
+  };
+
+  const onResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      blocks.filter((b) => b.text && !b.revealed).forEach(indexLines);
+      request();
+    }, RESIZE_DEBOUNCE);
+  };
+
+  const fonts = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, FONT_TIMEOUT))]);
+  fonts.then(() => {
+    if (!alive) return;
+    for (const block of blocks) {
+      if (block.text) {
+        block.words = wrapWords(block.el);
+        indexLines(block);
+      }
+      block.el.dataset.rv = 'ready';
+    }
+
+    let first = true;
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const block = blocks.find((b) => b.el === entry.target)!;
+          if (entry.isIntersecting || entry.boundingClientRect.top < innerHeight * TRIGGER) {
+            observer!.unobserve(entry.target);
+            reveal(block, first ? FIRST_DELAY : 0);
+          }
+        }
+        first = false;
+      },
+      { rootMargin: `0px 0px -${Math.round((1 - TRIGGER) * 100)}% 0px` },
+    );
+    blocks.forEach((b) => observer!.observe(b.el));
+    ready = true;
+
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', onResize, { passive: true });
+    addEventListener('resize', request, { passive: true });
+  });
+
+  return () => {
+    alive = false;
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    clearTimeout(resizeTimer);
+    removeEventListener('scroll', request);
+    removeEventListener('resize', onResize);
+    removeEventListener('resize', request);
+  };
+}

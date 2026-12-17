@@ -88,6 +88,9 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --zoom: 1.03;
-  --reveal-from: 0.12;
-  --reveal-span: 0.45;
+  --t-reveal: 700ms;
+  --t-line: 70ms;
+  --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rv-rise: 12px;
+  --rv-failsafe: 3s;
 }

@@ -16,19 +16,23 @@ const format = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric
       items.map(({ entry, Content }) => {
         const media = resolveMedia(entry.data.media);
         return (
-          <li class="item reveal">
+          <li class="item">
             <article>
               {media && (
-                <div class="media">
-                  <Media media={media} sizes="(max-width: 767px) 100vw, 715px" widths={[715, 1430]} />
+                <div class="reveal" data-reveal="fade">
+                  <div class="media">
+                    <Media media={media} sizes="(max-width: 767px) 100vw, 715px" widths={[715, 1430]} />
+                  </div>
                 </div>
               )}
-              <p class="principle">{entry.data.principle}</p>
-              <h2 class="title">{entry.data.title}</h2>
-              <time class="date" datetime={entry.data.date.toISOString()}>
+              <div class="reveal" data-reveal="fade">
+                <p class="principle">{entry.data.principle}</p>
+              </div>
+              <h2 class="title reveal">{entry.data.title}</h2>
+              <time class="date reveal" datetime={entry.data.date.toISOString()}>
                 {format.format(entry.data.date)}
               </time>
-              <div class="body measure">
+              <div class="body measure" data-reveal-children>
                 <Content />
               </div>
             </article>

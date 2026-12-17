@@ -3,17 +3,19 @@ import { place } from '../data/site';
 ---
 
 <figure class="live">
-  <div
-    class="map reveal"
-    data-map
-    data-lng={place.lng}
-    data-lat={place.lat}
-    data-zoom={place.zoom}
-    data-name={place.name}
-    data-tz={place.timeZone}
-    role="region"
-    aria-label={`Map of ${place.name}, France`}
-  >
+  <div class="reveal" data-reveal="fade">
+    <div
+      class="map"
+      data-map
+      data-lng={place.lng}
+      data-lat={place.lat}
+      data-zoom={place.zoom}
+      data-name={place.name}
+      data-tz={place.timeZone}
+      role="region"
+      aria-label={`Map of ${place.name}, France`}
+    >
+    </div>
   </div>
   <figcaption class="caption reveal"><slot /></figcaption>
 </figure>

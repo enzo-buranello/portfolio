@@ -11,7 +11,7 @@ const { project, eager } = Astro.props;
 const { title, platform, year, cover } = project.data;
 ---
 
-<li class="card reveal">
+<li class="card reveal" data-reveal="fade">
   <a class="ui-link" href={projectUrl(project.id)} data-card>
     <div class="cover">
       <Media media={resolveMedia(cover)} sizes="(max-width: 767px) 100vw, 346px" widths={[346, 692, 1040]} eager={eager} />

@@ -149,6 +149,53 @@ a:hover {
   }
 }
 
+/* Reveal: arrival (words / children) + reading focus (block opacity, set in JS) */
+@keyframes rv-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.reveal, .prose > *, [data-reveal-children] > *):not([data-rv]) {
+    opacity: 0;
+    animation: rv-failsafe 0s var(--rv-failsafe) forwards;
+  }
+}
+
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+a .w,
+a .w > span {
+  text-decoration: inherit;
+}
+
+.w > span {
+  display: inline-block;
+}
+
+[data-rv] .w > span,
+[data-rv][data-reveal='fade'] > * {
+  transition:
+    transform var(--t-reveal) var(--ease-reveal),
+    opacity var(--t-reveal) var(--ease-reveal);
+  transition-delay: calc(var(--rv-delay, 0ms) + var(--line, 0) * var(--t-line));
+}
+
+[data-rv='ready'] .w > span {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+[data-rv='ready'][data-reveal='fade'] > * {
+  transform: translateY(var(--rv-rise));
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -156,10 +203,5 @@ a:hover {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-
-  .reveal,
-  .prose > * {
-    opacity: 1 !important;
   }
 }

@@ -22,14 +22,16 @@ import { about, site } from '../data/site';
     <p class="hook reveal">{about.hook}</p>
     <p class="path measure reveal">{about.path}</p>
 
-    <div class="built reveal">
-      <p class="measure">
+    <div class="built">
+      <p class="measure reveal">
         {about.built.lead}{' '}
         <ProjectLink project={about.built.links[0].project}>{about.built.links[0].text}</ProjectLink> to{' '}
         <ProjectLink project={about.built.links[1].project}>{about.built.links[1].text}</ProjectLink> and{' '}
         <ProjectLink project={about.built.links[2].project}>{about.built.links[2].text}</ProjectLink>.
       </p>
-      <ToolLogos />
+      <div class="reveal" data-reveal="fade">
+        <ToolLogos />
+      </div>
     </div>
 
     <div class="map-block">

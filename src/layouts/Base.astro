@@ -29,6 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta name="theme-color" content="#ffffff" />
     <ClientRouter />
+    <noscript><style>.reveal, .prose > *, [data-reveal-children] > * { opacity: 1 !important; animation: none !important; }</style></noscript>
   </head>
   <body>
     <a class="skip ui-link" href="#main">Skip to content</a>
@@ -38,51 +39,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <slot />
       </main>
     </div>
-    <script is:inline>
-      // Scroll-linked reveal. Inline so blocks are dimmed before the first paint.
-      (() => {
-        if (window.__reveal) return;
-        window.__reveal = true;
-        const css = getComputedStyle(document.documentElement);
-        const from = parseFloat(css.getPropertyValue('--reveal-from'));
-        const span = parseFloat(css.getPropertyValue('--reveal-span'));
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-        let items = [];
-        let frame = 0;
-        const paint = () => {
-          frame = 0;
-          const vh = innerHeight;
-          for (const el of items) {
-            if (reduce.matches) {
-              el.style.opacity = '';
-              continue;
-            }
-            const t = (vh - el.getBoundingClientRect().top) / (vh * span);
-            el.style.opacity = String(from + (1 - from) * Math.min(1, Math.max(0, t)));
-          }
-        };
-        const request = () => {
-          if (!frame) frame = requestAnimationFrame(paint);
-        };
-        const start = () => {
-          items = [...document.querySelectorAll('.reveal, .prose > *')];
-          paint();
-          document.fonts.ready.then(request);
-          addEventListener('scroll', request, { passive: true });
-          addEventListener('resize', request, { passive: true });
-          reduce.addEventListener('change', request);
-        };
-        const stop = () => {
-          removeEventListener('scroll', request);
-          removeEventListener('resize', request);
-          reduce.removeEventListener('change', request);
-          cancelAnimationFrame(frame);
-          frame = 0;
-        };
-        document.addEventListener('astro:page-load', start);
-        document.addEventListener('astro:before-swap', stop);
-        start();
-      })();
+    <script>
+      import { initReveal } from '../scripts/reveal';
+
+      let stop = () => {};
+      document.addEventListener('astro:page-load', () => {
+        stop();
+        stop = initReveal();
+      });
+      document.addEventListener('astro:before-swap', () => stop());
     </script>
   </body>
 </html>
