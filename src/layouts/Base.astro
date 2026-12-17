@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { ClientRouter, fade } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import { site } from '../data/site';
+import { withBase } from '../lib/url';
 
 interface Props {
   title?: string;
@@ -23,7 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta name="theme-color" content="#ffffff" />

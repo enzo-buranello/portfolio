@@ -3,6 +3,7 @@ import BackButton from './BackButton.astro';
 import ContactDock from './ContactDock.astro';
 import { getProjects, getSections, projectUrl } from '../lib/work';
 import { navState } from '../lib/nav-state';
+import { withBase } from '../lib/url';
 
 const state = navState(Astro.url.pathname);
 const projects = await Promise.all(
@@ -18,10 +19,10 @@ const current = (on: boolean) => (on ? 'page' : undefined);
     <nav aria-label="Main">
       <ul class="l0">
         <li>
-          <a class="ui-link n0" href="/about/" data-top="/about/" aria-current={current(state.top === '/about/')}>About</a>
+          <a class="ui-link n0" href={withBase('/about/')} data-top="/about/" aria-current={current(state.top === '/about/')}>About</a>
         </li>
         <li>
-          <a class="ui-link n0" href="/" data-top="/" aria-current={current(state.top === '/')}>Work</a>
+          <a class="ui-link n0" href={withBase('/')} data-top="/" aria-current={current(state.top === '/')}>Work</a>
           <div class="sub" data-sub="work" {...open(state.top === '/')}>
             <ul class="l1">
               {
@@ -48,7 +49,7 @@ const current = (on: boolean) => (on ? 'page' : undefined);
           </div>
         </li>
         <li>
-          <a class="ui-link n0" href="/lab/" data-top="/lab/" aria-current={current(state.top === '/lab/')}>Lab</a>
+          <a class="ui-link n0" href={withBase('/lab/')} data-top="/lab/" aria-current={current(state.top === '/lab/')}>Lab</a>
         </li>
       </ul>
     </nav>

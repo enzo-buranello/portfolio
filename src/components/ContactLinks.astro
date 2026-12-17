@@ -1,10 +1,11 @@
 ---
 import { site } from '../data/site';
+import { withBase } from '../lib/url';
 
 const external = [
   { label: 'LinkedIn', href: site.links.linkedin },
   { label: 'GitHub', href: site.links.github },
-  { label: 'CV', href: site.links.cv },
+  { label: 'CV', href: withBase(site.links.cv) },
 ];
 ---
 

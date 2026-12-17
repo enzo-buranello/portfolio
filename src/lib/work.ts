@@ -1,4 +1,5 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { withBase } from './url';
 
 export type Project = CollectionEntry<'work'>;
 
@@ -13,4 +14,4 @@ export async function getSections(project: Project) {
   return headings.filter((h) => h.depth === 2 && NAV_SECTIONS.includes(h.slug));
 }
 
-export const projectUrl = (id: string) => `/work/${id}/`;
+export const projectUrl = (id: string) => withBase(`/work/${id}/`);

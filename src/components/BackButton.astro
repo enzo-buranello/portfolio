@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/url';
+
 interface Props {
   back: { href: string; label: string } | null;
 }
@@ -7,7 +9,7 @@ const { back } = Astro.props;
 
 <a
   class="back ui-link"
-  href={back?.href ?? '/'}
+  href={back?.href ?? withBase('/')}
   data-back
   data-visible={back ? '' : undefined}
   inert={!back}
