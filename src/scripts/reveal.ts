@@ -8,8 +8,8 @@ const FIRST_DELAY = 150;
 const FONT_TIMEOUT = 1000;
 const RESIZE_DEBOUNCE = 150;
 const TRIGGER = 0.85;
-const FOCUS_MIN = 0.28;
-const FOCUS_GAIN = 1.8;
+const FOCUS_MIN = 0.36;
+const FOCUS_GAIN = 1.5;
 const EDGE = 0.25;
 // Blocks within this many viewports of the screen get their own compositor layer, so focus changes never repaint text.
 const LAYER_MARGIN = 0.5;
