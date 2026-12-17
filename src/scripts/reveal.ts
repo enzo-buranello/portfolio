@@ -1,6 +1,8 @@
 // Two layers per block:
 // 1. Arrival (once): text rises line by line in masks; visuals fade up. Written on the words / children.
 // 2. Reading focus (scroll-linked, reversible): opacity from distance to the viewport centre. Written on the block.
+// 3. Reading halo (About): one very light band slides behind the sharpest paragraph. Placed with a transform
+//    from cached offsets, so it never reads layout while scrolling.
 
 const BLOCKS = '.reveal, .prose > *, [data-reveal-children] > *';
 const SKIP = '.sr-only, [data-rv-skip], svg, img, video, picture';
@@ -20,8 +22,25 @@ const FALLBACK_PER_LINE = 100;
 // it then glides to the centre over FOCUS_TRAVEL viewports of scroll.
 const FOCUS_TOP = 0.3;
 const FOCUS_TRAVEL = 0.6;
+// Halo: page holding it, blocks it never sits behind, how sharp its paragraph must be, room around the text.
+const HALO_SCOPE = 'article.about';
+const HALO_SKIP = 'header, [data-map-block], .contact, [data-no-halo]';
+const HALO_SHARP = 0.8;
+const HALO_PAD = 20;
 
-type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean; o: number; layer: boolean };
+type Block = {
+  el: HTMLElement;
+  text: boolean;
+  words: HTMLElement[];
+  revealed: boolean;
+  o: number;
+  layer: boolean;
+  // Halo candidate, with its place in the halo's container (cached; re-read on resize and once fonts load).
+  halo: boolean;
+  inHeader: boolean;
+  top: number;
+  height: number;
+};
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -79,8 +98,43 @@ export function initReveal() {
     revealed: el.hasAttribute('data-focus'),
     o: -1,
     layer: false,
+    halo: false,
+    inHeader: !!el.closest('header'),
+    top: 0,
+    height: 0,
   }));
   if (!blocks.length) return () => {};
+
+  // One halo per page, behind the text of the About article only.
+  const scope = document.querySelector<HTMLElement>(HALO_SCOPE);
+  const candidates = scope ? blocks.filter((b) => b.text && scope.contains(b.el) && !b.el.closest(HALO_SKIP)) : [];
+  candidates.forEach((b) => (b.halo = true));
+  let halo: HTMLElement | null = null;
+  let haloY = NaN;
+  let haloH = -1;
+  let haloOn = false;
+  let instantFrame = 0;
+  if (scope && candidates.length) {
+    halo = document.createElement('div');
+    halo.className = 'focus-halo';
+    halo.setAttribute('aria-hidden', 'true');
+    scope.classList.add('has-halo');
+    scope.prepend(halo);
+  }
+  // Offsets ignore transforms (arrivals, map resize), so the cache stays true while things move.
+  const measureHalo = () => {
+    if (!scope) return;
+    for (const b of candidates) {
+      // The scope is positioned (.has-halo), so every offsetParent chain ends on it.
+      let top = 0;
+      for (let n: HTMLElement | null = b.el; n && n !== scope; n = n.offsetParent as HTMLElement | null) {
+        top += n.offsetTop;
+      }
+      b.top = top;
+      b.height = b.el.offsetHeight;
+    }
+    haloY = NaN;
+  };
 
   let alive = true;
   let ready = false;
@@ -126,6 +180,59 @@ export function initReveal() {
       block.o = o;
       block.el.style.opacity = String(o);
     });
+    if (halo) placeHalo(rects, line);
+  };
+
+  // The sharpest candidate (ties: nearest the focus line). Hidden while the header is as sharp (first screen)
+  // or when no paragraph is sharp or being read (around the map). Written only on change.
+  const placeHalo = (rects: DOMRect[], line: number) => {
+    let best: Block | null = null;
+    let bestGap = Infinity;
+    let header = 0;
+    const vh = innerHeight;
+    blocks.forEach((block, i) => {
+      const r = rects[i];
+      if (r.bottom < 0 || r.top > vh) return;
+      if (!block.halo) {
+        if (block.inHeader) header = Math.max(header, block.o);
+        return;
+      }
+      if (!block.revealed) return;
+      const gap = Math.abs(r.top + r.height / 2 - line);
+      if (!best || block.o > best.o || (block.o === best.o && gap < bestGap)) {
+        best = block;
+        bestGap = gap;
+      }
+    });
+    const target = best as Block | null;
+    // Sharp enough, or being read (tall paragraphs on phones never get fully sharp).
+    const r = target ? rects[blocks.indexOf(target)] : null;
+    const reading = !!r && line >= r.top && line <= r.bottom;
+    const on = !!target && target.o > header && (target.o >= HALO_SHARP || reading);
+    if (on && target) {
+      const y = target.top - HALO_PAD;
+      const h = target.height + 2 * HALO_PAD;
+      // First appearance, and after a resize: placed where it is, never slid there.
+      if (Number.isNaN(haloY)) {
+        halo!.setAttribute('data-instant', '');
+        cancelAnimationFrame(instantFrame);
+        instantFrame = requestAnimationFrame(() =>
+          requestAnimationFrame(() => halo?.removeAttribute('data-instant')),
+        );
+      }
+      if (y !== haloY) {
+        haloY = y;
+        halo!.style.transform = `translateY(${y}px)`;
+      }
+      if (h !== haloH) {
+        haloH = h;
+        halo!.style.height = `${h}px`;
+      }
+    }
+    if (on !== haloOn) {
+      haloOn = on;
+      halo!.style.opacity = on ? '1' : '0';
+    }
   };
   const request = () => {
     if (!frame) frame = requestAnimationFrame(focus);
@@ -161,6 +268,7 @@ export function initReveal() {
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       blocks.filter((b) => b.text && !b.revealed).forEach(indexLines);
+      measureHalo();
       request();
     }, RESIZE_DEBOUNCE);
   };
@@ -192,6 +300,7 @@ export function initReveal() {
       { rootMargin: `0px 0px -${Math.round((1 - TRIGGER) * 100)}% 0px` },
     );
     blocks.filter((b) => !b.revealed).forEach((b) => observer!.observe(b.el));
+    measureHalo();
     ready = true;
     request();
 
@@ -204,6 +313,9 @@ export function initReveal() {
     alive = false;
     observer?.disconnect();
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(instantFrame);
+    halo?.remove();
+    scope?.classList.remove('has-halo');
     clearTimeout(resizeTimer);
     removeEventListener('scroll', request);
     removeEventListener('resize', onResize);
