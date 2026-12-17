@@ -11,6 +11,10 @@ const TRIGGER = 0.85;
 const FOCUS_MIN = 0.28;
 const FOCUS_GAIN = 1.8;
 const EDGE = 0.25;
+// At load the focus line sits near the top (share of viewport height) and everything above it is sharp;
+// it then glides to the centre over FOCUS_TRAVEL viewports of scroll.
+const FOCUS_TOP = 0.3;
+const FOCUS_TRAVEL = 0.6;
 
 type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean };
 
@@ -84,8 +88,10 @@ export function initReveal() {
     const max = document.documentElement.scrollHeight - vh;
     const atBottom = max <= 0 || scrollY + vh >= document.documentElement.scrollHeight - 2;
     const toBottom = atBottom ? 1 : Math.min(1, Math.max(0, 1 - (max - scrollY) / (vh * EDGE)));
-    const toTop = Math.min(1, Math.max(0, 1 - scrollY / (vh * EDGE)));
     const last = blocks[blocks.length - 1];
+    const t = Math.min(1, scrollY / (vh * FOCUS_TRAVEL));
+    const atStart = 1 - t * t * (3 - 2 * t);
+    const line = vh * (0.5 - (0.5 - FOCUS_TOP) * atStart);
     for (const block of blocks) {
       const r = block.el.getBoundingClientRect();
       if (!block.revealed) {
@@ -95,12 +101,11 @@ export function initReveal() {
         reveal(block, 0);
       }
       const centre = r.top + r.height / 2;
-      const d = Math.abs(centre - mid) / (0.5 * vh);
+      const gap = centre < line ? (line - centre) * (1 - atStart) : centre - line;
+      const d = gap / (0.5 * vh);
       let o = Math.max(FOCUS_MIN, 1 - FOCUS_GAIN * d);
       const target = scrollY + centre - mid;
       if (target > max || block === last) o += (1 - o) * toBottom;
-      // First screen stays sharp at load, then focus takes over as you scroll.
-      else if (target < 0 || scrollY + r.top < vh * TRIGGER) o += (1 - o) * toTop;
       block.el.style.opacity = String(o);
     }
   };

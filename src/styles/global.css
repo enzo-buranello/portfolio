@@ -170,13 +170,13 @@ a:hover {
 .fog-top {
   top: 0;
   height: var(--fog-top);
-  background: linear-gradient(to bottom, var(--c-bg) 0%, rgb(255 255 255 / 0.92) 40%, rgb(255 255 255 / 0.5) 70%, rgb(255 255 255 / 0) 100%);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0.6) 40%, rgb(255 255 255 / 0.2) 75%, rgb(255 255 255 / 0) 100%);
 }
 
 .fog-bottom {
   bottom: 0;
   height: var(--fog-bottom);
-  background: linear-gradient(to top, var(--c-bg) 0%, rgb(255 255 255 / 0.92) 40%, rgb(255 255 255 / 0.5) 70%, rgb(255 255 255 / 0) 100%);
+  background: linear-gradient(to top, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0.6) 40%, rgb(255 255 255 / 0.2) 75%, rgb(255 255 255 / 0) 100%);
 }
 
 @media (max-width: 767px) {
@@ -186,6 +186,13 @@ a:hover {
 
   .fog-bottom {
     height: var(--fog-bottom-m);
+  }
+}
+
+/* Reading focus: smooth the scroll-linked block opacity */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.reveal, .prose > *, [data-reveal-children] > *, [data-focus]) {
+    transition: opacity var(--t-focus) linear;
   }
 }
 

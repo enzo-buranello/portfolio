@@ -45,18 +45,18 @@
   --s-56: 56px;
   --s-96: 96px;
   --s-120: 120px;
-  --s-top: 80px;
+  --s-top: 96px;
 
   /* Layout */
   --shell: 1120px;
   --nav-col: 323px;
   --nav-col-min: 160px;
-  --nav-top: 96px;
+  --nav-top: 112px;
   --col: 715px;
-  --fog-top: 104px;
-  --fog-bottom: 168px;
-  --fog-top-m: 72px;
-  --fog-bottom-m: 112px;
+  --fog-top: 96px;
+  --fog-bottom: 144px;
+  --fog-top-m: 64px;
+  --fog-bottom-m: 96px;
   --measure: 600px;
   --measure-hook: 640px;
   --bp-pad: 24px;
@@ -101,6 +101,7 @@
   --zoom: 1.03;
   --t-reveal: 700ms;
   --t-fog: 200ms;
+  --t-focus: 240ms;
   --t-line: 70ms;
   --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
   --rv-rise: 12px;
