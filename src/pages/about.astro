@@ -9,7 +9,7 @@ import { about, site } from '../data/site';
 ---
 
 <Base title="About">
-  <article class="about">
+  <article class="about" data-map-scope>
     <header>
       <Photo />
       <h1 class="name" data-focus>
@@ -34,7 +34,7 @@ import { about, site } from '../data/site';
       </div>
     </div>
 
-    <div class="map-block">
+    <div class="map-block" data-map-block>
       <LiveMap>{about.location}</LiveMap>
     </div>
 

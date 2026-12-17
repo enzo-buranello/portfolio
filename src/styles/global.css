@@ -149,6 +149,60 @@ a:hover {
   }
 }
 
+/* About map resize (see map-stage.ts): --clip is the hidden band of the map on each side, --dy how far
+   the content above and below moves aside. Registered so they animate; layout never changes. */
+@property --clip {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --dy {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+[data-map-scope] {
+  transition:
+    --clip var(--t-map-open) var(--ease),
+    --dy var(--t-map-open) var(--ease);
+}
+
+[data-map-scope][data-map-spring] {
+  transition-duration: var(--t-spring);
+  transition-timing-function: var(--ease-spring);
+}
+
+/* While dragging, the map follows the pointer 1:1 */
+[data-map-scope][data-map-instant],
+[data-map-scope]:has([data-dragging]) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-map-scope],
+  [data-map-scope][data-map-spring] {
+    transition-duration: var(--t-spring-reduced);
+    transition-timing-function: linear;
+  }
+}
+
+[data-map-scope] > :has(~ [data-map-block]) {
+  translate: 0 calc(-1 * var(--dy));
+}
+
+[data-map-block] ~ * {
+  translate: 0 var(--dy);
+}
+
+/* Own layers only while something moves */
+[data-map-scope][data-map-moving] > :has(~ [data-map-block]),
+[data-map-scope][data-map-moving] [data-map-block] ~ *,
+[data-map-scope][data-map-moving] figcaption {
+  will-change: translate;
+}
+
 /* Map resize in progress: one cursor everywhere, so it never flickers as the pointer outruns the handle */
 body[data-resizing],
 body[data-resizing] * {

@@ -116,6 +116,10 @@
   --t-note: 200ms;
   --t-line: 70ms;
   --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Slight overshoot, for the map's spring-back past its bounds */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-spring: 420ms;
+  --t-spring-reduced: 150ms;
   --rv-rise: 12px;
   --rv-failsafe: 3s;
   --t-cursor: 200ms;

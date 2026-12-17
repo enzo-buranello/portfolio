@@ -143,25 +143,27 @@ export async function mountMap(el: HTMLElement, note?: HTMLElement | null) {
     const go = () => {
       stopWaiting();
       // The pin label runs right of the pin: keep room for it only when the pin sits on the east edge.
+      // The map is rendered taller than it shows (map-stage.ts): frame inside the visible band only.
+      const band = parseFloat(el.dataset.band ?? '') || 0;
       const w = el.clientWidth;
-      const h = el.clientHeight;
+      const h = el.clientHeight - 2 * band;
       const pad = Math.min(FIT_PADDING, (Math.min(w, h) - MIN_FIT_BOX) / 2);
       let label = center[0] > v.lng ? (wrap.querySelector<HTMLElement>('.pin-label')?.offsetWidth ?? 0) : 0;
       if (w - 2 * pad - label < MIN_FIT_BOX) label = 0;
-      const padding = { top: pad, bottom: pad, left: pad, right: pad + label };
+      const padding = { top: pad + band, bottom: pad + band, left: pad, right: pad + label };
       // The message window sits bottom-left: if the pin or the zone would land under it, lift the view above it.
       if (note?.offsetHeight) {
         const cam = map.cameraForBounds(bounds, { padding, maxZoom: FIT_MAX_ZOOM });
         const inset = parseFloat(getComputedStyle(note).left) || 0;
         const right = inset + note.offsetWidth;
-        const top = el.clientHeight - inset - note.offsetHeight;
+        const top = el.clientHeight - band - inset - note.offsetHeight;
         const covered = (lng: number, lat: number) => {
           const p = projectFor(cam as { center: { lng: number; lat: number }; zoom: number }, lng, lat);
           return p.x < right && p.y > top;
         };
         const lifted = pad + note.offsetHeight + inset;
-        if (cam && h - padding.top - lifted >= MIN_FIT_BOX && (covered(center[0], center[1]) || covered(v.lng, v.lat))) {
-          padding.bottom = lifted;
+        if (cam && h - pad - lifted >= MIN_FIT_BOX && (covered(center[0], center[1]) || covered(v.lng, v.lat))) {
+          padding.bottom = lifted + band;
         }
       }
       map.fitBounds(bounds, {

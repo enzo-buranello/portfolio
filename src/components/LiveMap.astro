@@ -33,49 +33,34 @@ import { place } from '../data/site';
 </figure>
 
 <style>
-  /* --spare: half the room kept for the growth (set in JS); --open: how much of it shows. */
+  /* Layout box: the base size, which never changes while resizing.
+     --full (JS): the map's rendered height, centred on the stage; --clip: hidden band on each side;
+     --half: hidden band at the base size, so --half − --clip is how far the bottom edge moved. */
   .stage {
-    --spare: 0px;
-    --open: 0px;
-    position: relative;
-    display: flow-root;
-  }
-
-  .map {
     position: relative;
     width: 100%;
     aspect-ratio: var(--map-ratio);
-    border-radius: var(--r-xl);
+  }
+
+  .map {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--full, 100%);
+    translate: 0 -50%;
     background: var(--c-soft);
     overflow: hidden;
     isolation: isolate;
-    margin-block: calc(-1 * var(--spare));
-    clip-path: inset(calc(var(--spare) - var(--open)) 0 round var(--r-xl));
-    transition:
-      height var(--t-map) var(--ease),
-      clip-path var(--t-map-open) var(--ease);
+    clip-path: inset(var(--clip) 0 round var(--r-xl));
   }
 
-  /* Page end reached: open to full height */
-  .stage[data-open] {
-    --open: var(--spare);
-  }
-
-  .stage[data-dragging] .map {
-    transition: none;
-  }
-
-  /* Keep the map controls on the visible edges of the clip */
+  /* Map controls stay on the visible edges of the clip */
   .map :global(.maplibregl-ctrl-top-right) {
-    transform: translateY(calc(var(--spare) - var(--open)));
+    translate: 0 var(--clip);
   }
 
   .map :global(:is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left)) {
-    transform: translateY(calc(var(--open) - var(--spare)));
-  }
-
-  .map :global(:is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left)) {
-    transition: transform var(--t-map-open) var(--ease);
+    translate: 0 calc(-1 * var(--clip));
   }
 
   /* Message window: bottom-left in the map, on the visible edge of the clip */
@@ -93,7 +78,7 @@ import { place } from '../data/site';
     background: var(--c-bg);
     border-radius: var(--r-s);
     pointer-events: none;
-    transform: translateY(var(--open));
+    translate: 0 calc(var(--half, 0px) - var(--clip));
     --t-reveal-ui: var(--t-note);
   }
 
@@ -125,8 +110,7 @@ import { place } from '../data/site';
     visibility: hidden;
     transition:
       opacity var(--t-reveal-ui) var(--ease),
-      visibility 0s linear var(--t-reveal-ui),
-      transform var(--t-map-open) var(--ease);
+      visibility 0s linear var(--t-reveal-ui);
   }
 
   .stage[data-open] .map :global(:is(.maplibregl-ctrl-top-right, .pin-label)),
@@ -135,8 +119,7 @@ import { place } from '../data/site';
     visibility: visible;
     transition:
       opacity var(--t-reveal-ui) var(--ease) var(--t-reveal-ui-delay),
-      visibility 0s,
-      transform var(--t-map-open) var(--ease);
+      visibility 0s;
   }
 
   /* Corner handle (visionOS-like): an arc that follows the map corner, just outside it */
@@ -152,13 +135,12 @@ import { place } from '../data/site';
     touch-action: none;
     opacity: 0;
     visibility: hidden;
-    translate: 0 var(--open);
+    translate: 0 calc(var(--half, 0px) - var(--clip));
     /* Scales from the corner the arc wraps */
     transform-origin: 71.3% 71.3%;
     transition:
       opacity var(--t-handle) var(--ease),
       visibility 0s linear var(--t-handle),
-      translate var(--t-map-open) var(--ease),
       scale var(--t-handle) var(--ease);
   }
 
@@ -183,7 +165,6 @@ import { place } from '../data/site';
     transition:
       opacity var(--t-handle) var(--ease),
       visibility 0s,
-      translate var(--t-map-open) var(--ease),
       scale var(--t-handle) var(--ease);
   }
 
@@ -195,6 +176,10 @@ import { place } from '../data/site';
   .stage[data-dragging] .handle {
     opacity: 0.8;
     scale: 1.08;
+  }
+
+  .stage[data-stretched] .handle {
+    scale: 1.12;
   }
 
   .stage[data-dragging] .handle path {
@@ -209,7 +194,7 @@ import { place } from '../data/site';
 
   /* Phones: a taller map, so the message window never covers most of it */
   @media (max-width: 767px) {
-    .map {
+    .stage {
       aspect-ratio: var(--map-ratio-m);
     }
 
@@ -218,13 +203,9 @@ import { place } from '../data/site';
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .map {
-      transition: none;
-    }
-  }
-
+  /* Moves down with the map's bottom edge while it is resized */
   .caption {
+    translate: 0 var(--dy);
     margin-top: var(--s-24);
     font-size: var(--fs-body);
     line-height: var(--lh-body);
