@@ -51,7 +51,7 @@
   --shell: 1120px;
   --nav-col: 323px;
   --nav-col-min: 160px;
-  --nav-top: 112px;
+  --nav-top: 136px;
   --col: 715px;
   --fog-top: 96px;
   --fog-bottom: 144px;
@@ -70,6 +70,8 @@
   --bubble-rise: 4px;
   --pin: 12px;
   --map-ratio: 715 / 316;
+  --handle: 28px;
+  --handle-out: -12px;
   --cover-ratio: 4 / 3;
   --cover-ratio-wide: 16 / 9;
   --measure-intro: 520px;
@@ -102,6 +104,7 @@
   --t-reveal: 700ms;
   --t-fog: 200ms;
   --t-focus: 240ms;
+  --t-map: 240ms;
   --t-line: 70ms;
   --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
   --rv-rise: 12px;
