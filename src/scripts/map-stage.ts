@@ -3,7 +3,9 @@
 // 2. Arrival: once the page end is reached (map centred), the map opens slightly in height to draw the eye.
 //    It is rendered at its full open height once and revealed with a clip (CSS transition), so this never
 //    resizes the WebGL canvas or the layout.
-// 3. Handle: drag to resize the height by hand; it springs back on the next scroll or page change.
+// 3. Handle: drag to resize the height by hand, between a floor and a ceiling that follows the viewport.
+//    Past either bound it stretches a little (elastic) and settles back on release. While dragging, the page
+//    scrolls by half the change so the map grows around its centre. It springs back on the next scroll or page change.
 // 4. Settle: a downward scroll that stops just short of the end is carried to it, to finish the gesture.
 //    data-open (page end reached) also reveals the map details and the handle.
 
@@ -13,10 +15,17 @@ const END_ZONE = 8;
 const SNAP_ZONE = 0.2;
 const SNAP_IDLE = 140;
 const DRAG_MIN = 0.6;
-const DRAG_MAX = 1.8;
+// Ceiling: never more than this share of the base height, and always this much viewport left above and below.
+const DRAG_MAX = 1.35;
+const VIEW_MARGIN = 96;
+// Elastic past a bound: a quarter of the overshoot, up to this many px.
+const RUBBER = 0.25;
+const RUBBER_MAX = 24;
 const KEY_STEP = 16;
 const MIN_PAD = 40;
 const RELEASE_GUARD = 250;
+// Covers the elastic settle (--t-map) plus its smooth compensating scroll.
+const SETTLE_GUARD = 700;
 const RESIZE_DEBOUNCE = 150;
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,6 +46,8 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
   let guardUntil = 0;
   let frame = 0;
   let resizeTimer = 0;
+  let minExtra = 0;
+  let maxExtra = 0;
   let lastY = scrollY;
   let goingDown = false;
   let snapping = false;
@@ -45,13 +56,15 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
 
   const size = () => {
     map.style.height = `${base + spare + extra}px`;
+    handle.setAttribute('aria-valuenow', String(Math.round(base + extra)));
   };
 
   const apply = () => {
     frame = 0;
     if (!base) return;
     const max = document.documentElement.scrollHeight - innerHeight;
-    const next = max - scrollY <= END_ZONE;
+    // Kept open while the map is resized by hand: the page grows under it, but the visitor has not left the end.
+    const next = dragging || extra !== 0 ? open : max - scrollY <= END_ZONE;
     if (next === open) return;
     open = next;
     stage.toggleAttribute('data-open', next);
@@ -65,6 +78,11 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
     extra = 0;
     base = map.offsetHeight;
     spare = reduce.matches ? 0 : Math.round(base * GROW);
+    const maxH = Math.max(base, Math.min(base * DRAG_MAX, innerHeight - 2 * VIEW_MARGIN));
+    minExtra = Math.round(base * DRAG_MIN) - base;
+    maxExtra = Math.round(maxH) - base;
+    handle.setAttribute('aria-valuemin', String(base + minExtra));
+    handle.setAttribute('aria-valuemax', String(base + maxExtra));
     stage.style.setProperty('--spare', `${spare / 2}px`);
     size();
     if (page) {
@@ -82,7 +100,8 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
       snapping = false;
       return;
     }
-    if (dragging || !goingDown || reduce.matches) return;
+    // Never after a manual resize: that scroll was the map growing around its centre, not the reader.
+    if (dragging || extra !== 0 || !goingDown || reduce.matches) return;
     const max = document.documentElement.scrollHeight - innerHeight;
     const left = max - scrollY;
     if (left > END_ZONE && left <= innerHeight * SNAP_ZONE) {
@@ -110,8 +129,14 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
     resizeTimer = window.setTimeout(measure, RESIZE_DEBOUNCE);
   };
 
+  const clamp = (v: number) => Math.min(maxExtra, Math.max(minExtra, v));
+  const rubber = (v: number) => {
+    if (v > maxExtra) return maxExtra + Math.min(RUBBER_MAX, (v - maxExtra) * RUBBER);
+    if (v < minExtra) return minExtra - Math.min(RUBBER_MAX, (minExtra - v) * RUBBER);
+    return v;
+  };
   const setExtra = (v: number) => {
-    extra = Math.min(base * (DRAG_MAX - 1), Math.max(base * (DRAG_MIN - 1), v));
+    extra = v;
     guardUntil = performance.now() + RELEASE_GUARD;
     size();
   };
@@ -121,17 +146,36 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
     handle.setPointerCapture(e.pointerId);
     dragging = true;
     stage.dataset.dragging = '';
-    const y0 = e.clientY;
+    document.body.dataset.resizing = '';
+    // Anchored to the page, not the viewport: the compensating scroll must not feed back into the drag.
+    const y0 = e.clientY + scrollY;
     const from = extra;
+    const centre = !reduce.matches;
     let pending = 0;
     const move = (ev: PointerEvent) => {
+      const y = ev.clientY;
       cancelAnimationFrame(pending);
-      pending = requestAnimationFrame(() => setExtra(from + ev.clientY - y0));
+      pending = requestAnimationFrame(() => {
+        const before = extra;
+        setExtra(rubber(from + y + scrollY - y0));
+        // Grow around the centre: scroll by half the change so the map stays centred on screen.
+        if (centre) scrollBy(0, (extra - before) / 2);
+      });
     };
     const up = () => {
+      cancelAnimationFrame(pending);
       dragging = false;
       delete stage.dataset.dragging;
+      delete document.body.dataset.resizing;
       guardUntil = performance.now() + RELEASE_GUARD;
+      // Back inside the bounds with the CSS height transition (--t-map), still growing around the centre.
+      const settled = clamp(extra);
+      if (settled !== extra) {
+        const delta = settled - extra;
+        setExtra(settled);
+        guardUntil = performance.now() + SETTLE_GUARD;
+        if (centre) scrollBy({ top: delta / 2, behavior: 'smooth' });
+      }
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
       handle.removeEventListener('pointercancel', up);
@@ -143,7 +187,7 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    setExtra(extra + (e.key === 'ArrowDown' ? KEY_STEP : -KEY_STEP));
+    setExtra(clamp(extra + (e.key === 'ArrowDown' ? KEY_STEP : -KEY_STEP)));
   };
 
   handle.addEventListener('pointerdown', onDown);
@@ -163,5 +207,6 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
     handle.removeEventListener('keydown', onKey);
     removeEventListener('scroll', onScroll);
     removeEventListener('resize', onResize);
+    delete document.body.dataset.resizing;
   };
 }

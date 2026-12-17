@@ -55,8 +55,54 @@ async function weather(lat: number, lng: number): Promise<Weather | null> {
   }
 }
 
+// ---- Note: a message for the local time here, and how far the visitor is ----
+
+const EARTH_KM = 6371;
+const ROAD_FACTOR = 1.25;
+const ROAD_KMH = 85;
+const SAME_TOWN_KM = 10;
+const DRIVE_KM = 900;
+const FLIGHT_KM = 2500;
+
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** Line 1: what the local time here means for a reply. */
+export function messageFor(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(date);
+  const day = parts.find((p) => p.type === 'weekday')?.value;
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value);
+  if (day === 'Sat' || day === 'Sun') return "It's the weekend here. I'll reply on Monday, maybe sooner.";
+  if (hour >= 7 && hour < 12) return "Morning in Périgueux. I'm at my desk.";
+  if (hour >= 12 && hour < 14) return "Lunch break here. I'll reply this afternoon.";
+  if (hour >= 14 && hour < 19) return 'Afternoon here. Good time to write.';
+  if (hour >= 19 && hour < 23) return "Evening here. I'll reply tomorrow morning.";
+  return 'Périgueux is asleep. Your message will be the first thing I read.';
+}
+
+const halfHours = (h: number) => {
+  const v = Math.max(0.5, Math.round(h * 2) / 2);
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+};
+
+/** Line 2: how far the visitor is, from a straight-line distance in km. */
+export function distanceLine(km: number) {
+  if (km < SAME_TOWN_KM) return "You're in Périgueux too. Coffee's on me.";
+  const hours = (km * ROAD_FACTOR) / ROAD_KMH;
+  if (hours <= 1) return `We're about ${Math.max(5, Math.round((hours * 60) / 5) * 5)} min apart. Easy to meet.`;
+  if (hours <= 5) return `We're only about ${halfHours(hours)} h apart by road.`;
+  if (km <= DRIVE_KM) return `About ${halfHours(hours)} h by road, or one call away.`;
+  if (km <= FLIGHT_KM) return 'A short flight away, or a quick call.';
+  return `${(Math.round(km / 100) * 100).toLocaleString('en-US')} km apart. Video calls work fine.`;
+}
+
 /** Builds the pin and its live label (Paris time, weather, offset) from the map element's data. */
-export function createPin(el: HTMLElement) {
+export function createPin(el: HTMLElement, note?: HTMLElement | null) {
   const tz = el.dataset.tz!;
   const wrap = document.createElement('div');
   wrap.className = 'pin-wrap';
@@ -65,8 +111,16 @@ export function createPin(el: HTMLElement) {
   const extra = wrap.querySelector<HTMLElement>('[data-extra]')!;
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
   let sky = '';
+  const line1 = note?.querySelector<HTMLElement>('[data-note-time]');
+  const line2 = note?.querySelector<HTMLElement>('[data-note-distance]');
+  // Written only when the text changes, so the polite live region never re-announces the same line.
+  const write = (node: HTMLElement | null | undefined, text: string) => {
+    if (node && node.textContent !== text) node.textContent = text;
+  };
   const render = () => {
-    extra.textContent = ['', clock.format(new Date()), sky, relative(tz)].filter((p, i) => !i || p).join(' · ');
+    const now = new Date();
+    write(extra, ['', clock.format(now), sky, relative(tz)].filter((p, i) => !i || p).join(' · '));
+    write(line1, messageFor(now, tz));
   };
   render();
   weather(Number(el.dataset.lat), Number(el.dataset.lng)).then((w) => {
@@ -76,8 +130,23 @@ export function createPin(el: HTMLElement) {
   });
   const untilNextMinute = () => 60000 - (Date.now() % 60000);
   let timer = window.setTimeout(function tick() {
-    render();
+    if (!document.hidden) render();
     timer = window.setTimeout(tick, untilNextMinute());
   }, untilNextMinute());
-  return { wrap, stop: () => clearTimeout(timer) };
+  // Catch up straight away when the tab comes back, since hidden ticks skip the render.
+  const onVisible = () => !document.hidden && render();
+  document.addEventListener('visibilitychange', onVisible);
+  return {
+    wrap,
+    /** Shows line 2 once the visitor's rough distance is known. */
+    setDistance: (km: number) => {
+      if (!line2) return;
+      write(line2, distanceLine(km));
+      line2.hidden = false;
+    },
+    stop: () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    },
+  };
 }

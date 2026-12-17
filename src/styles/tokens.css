@@ -70,8 +70,13 @@
   --bubble-rise: 4px;
   --pin: 12px;
   --map-ratio: 715 / 316;
-  --handle: 28px;
-  --handle-out: -12px;
+  --map-ratio-m: 4 / 3;
+  --handle: 44px;
+  --note-max: 260px;
+  /* Handle arc: concentric with the map corner (--r-xl), --handle-gap outside it; the 44px hit area is centred on the arc. */
+  --handle-gap: 8px;
+  --handle-out: -20.63px;
+  --t-handle: 180ms;
   --cover-ratio: 4 / 3;
   --cover-ratio-wide: 16 / 9;
   --measure-intro: 520px;
@@ -98,15 +103,17 @@
   --t-ui: 150ms;
   --t-zoom: 400ms;
   --t-pulse: 2.4s;
+  --pulse-count: 3;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --zoom: 1.03;
   --t-reveal: 700ms;
   --t-fog: 200ms;
-  --t-map: 240ms;
+  --t-map: 300ms;
   --t-map-open: 600ms;
   --t-reveal-ui: 300ms;
   --t-reveal-ui-delay: 200ms;
+  --t-note: 200ms;
   --t-line: 70ms;
   --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
   --rv-rise: 12px;

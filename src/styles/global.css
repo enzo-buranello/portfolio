@@ -149,6 +149,13 @@ a:hover {
   }
 }
 
+/* Map resize in progress: one cursor everywhere, so it never flickers as the pointer outruns the handle */
+body[data-resizing],
+body[data-resizing] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
 /* Fog: fixed fades above content, under nav (.side) and Contact */
 .side {
   z-index: 3;

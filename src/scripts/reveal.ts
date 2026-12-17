@@ -11,12 +11,17 @@ const TRIGGER = 0.85;
 const FOCUS_MIN = 0.28;
 const FOCUS_GAIN = 1.8;
 const EDGE = 0.25;
+// Blocks within this many viewports of the screen get their own compositor layer, so focus changes never repaint text.
+const LAYER_MARGIN = 0.5;
+// Fallback if transitionend never fires: generous, so it can never cut an arrival short.
+const ARRIVAL_FALLBACK = 1500;
+const FALLBACK_PER_LINE = 100;
 // At load the focus line sits near the top (share of viewport height) and everything above it is sharp;
 // it then glides to the centre over FOCUS_TRAVEL viewports of scroll.
 const FOCUS_TOP = 0.3;
 const FOCUS_TRAVEL = 0.6;
 
-type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean; o: number };
+type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean; o: number; layer: boolean };
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -73,6 +78,7 @@ export function initReveal() {
     // Focus-only blocks (name, title) skip the arrival.
     revealed: el.hasAttribute('data-focus'),
     o: -1,
+    layer: false,
   }));
   if (!blocks.length) return () => {};
 
@@ -109,6 +115,11 @@ export function initReveal() {
       let o = Math.max(FOCUS_MIN, 1 - FOCUS_GAIN * d);
       const target = scrollY + centre - mid;
       if (target > max || block === last) o += (1 - o) * toBottom;
+      const near = r.bottom > -vh * LAYER_MARGIN && r.top < vh * (1 + LAYER_MARGIN);
+      if (near !== block.layer) {
+        block.layer = near;
+        block.el.style.willChange = near ? 'opacity' : '';
+      }
       // Quantised, and written only on change: blocks at rest cost nothing while scrolling.
       o = Math.round(o * 100) / 100;
       if (o === block.o) return;
@@ -120,10 +131,29 @@ export function initReveal() {
     if (!frame) frame = requestAnimationFrame(focus);
   };
 
+  // Once the words have arrived, put plain text back: hundreds of masked inline-blocks
+  // make every later layout and paint of the block heavier for nothing.
+  const settle = (block: Block, delay: number) => {
+    const last = block.words.at(-1);
+    if (!last) return;
+    let timer = 0;
+    const done = () => {
+      clearTimeout(timer);
+      last.removeEventListener('transitionend', done);
+      for (const word of block.words) word.parentElement?.replaceWith(word.textContent ?? '');
+      block.words = [];
+      block.el.normalize();
+    };
+    last.addEventListener('transitionend', done);
+    const lines = Number(last.style.getPropertyValue('--line')) || 0;
+    timer = window.setTimeout(done, delay + ARRIVAL_FALLBACK + lines * FALLBACK_PER_LINE);
+  };
+
   const reveal = (block: Block, delay: number) => {
     block.revealed = true;
     block.el.style.setProperty('--rv-delay', `${delay}ms`);
     block.el.dataset.rv = 'in';
+    settle(block, delay);
     request();
   };
 

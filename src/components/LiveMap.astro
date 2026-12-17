@@ -17,7 +17,16 @@ import { place } from '../data/site';
         aria-label={`Map of ${place.name}, France`}
       >
       </div>
-      <button class="handle" type="button" data-map-handle aria-label="Resize map height (drag or use arrow keys)"></button>
+      <p class="note" data-note aria-live="polite">
+        <span class="note-time" data-note-time></span>
+        <span class="note-distance" data-note-distance hidden></span>
+      </p>
+      <div class="handle" role="slider" tabindex="0" aria-label="Resize map" aria-orientation="vertical" data-map-handle>
+        <!-- Arc concentric with the map's rounded corner (radius --r-xl + --handle-gap), 22px arms from the corner -->
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <path d="M29.77 9.37A32 32 0 0 1 9.37 29.77" />
+        </svg>
+      </div>
     </div>
   </div>
   <figcaption class="caption reveal"><slot /></figcaption>
@@ -69,9 +78,49 @@ import { place } from '../data/site';
     transition: transform var(--t-map-open) var(--ease);
   }
 
-  /* Map details (zoom, place label) and the handle only appear once the page end is reached */
+  /* Message window: bottom-left in the map, on the visible edge of the clip */
+  .note {
+    position: absolute;
+    left: var(--s-12);
+    bottom: var(--s-12);
+    z-index: 1;
+    display: grid;
+    max-width: var(--note-max);
+    padding: var(--s-10) var(--s-12);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+    color: var(--c-text);
+    background: var(--c-bg);
+    border-radius: var(--r-s);
+    pointer-events: none;
+    transform: translateY(var(--open));
+    --t-reveal-ui: var(--t-note);
+  }
+
+  .note:not(:has(span:not(:empty))) {
+    display: none;
+  }
+
+  .note-distance {
+    color: var(--c-muted);
+  }
+
+  .map :global(.maplibregl-canvas) {
+    cursor: grab;
+  }
+
+  .map :global(.maplibregl-canvas:active) {
+    cursor: grabbing;
+  }
+
+  /* Touch: two fingers move the map; no overlay telling people how */
+  .map :global(.maplibregl-cooperative-gesture-screen) {
+    display: none;
+  }
+
+  /* Map details (zoom, place label, messages) and the handle only appear once the page end is reached */
   .map :global(:is(.maplibregl-ctrl-top-right, .pin-label)),
-  .handle {
+  .note {
     opacity: 0;
     visibility: hidden;
     transition:
@@ -81,7 +130,7 @@ import { place } from '../data/site';
   }
 
   .stage[data-open] .map :global(:is(.maplibregl-ctrl-top-right, .pin-label)),
-  .stage[data-open] .handle {
+  .stage[data-open] .note {
     opacity: 1;
     visibility: visible;
     transition:
@@ -90,37 +139,83 @@ import { place } from '../data/site';
       transform var(--t-map-open) var(--ease);
   }
 
-  .stage[data-open] .handle {
-    opacity: 0.4;
-  }
-
-  /* Corner handle, just outside the bottom-right corner */
+  /* Corner handle (visionOS-like): an arc that follows the map corner, just outside it */
   .handle {
     position: absolute;
     right: var(--handle-out);
     bottom: var(--handle-out);
     width: var(--handle);
     height: var(--handle);
-    cursor: ns-resize;
+    color: var(--c-text);
+    border-radius: var(--r-s);
+    cursor: nwse-resize;
     touch-action: none;
-    color: var(--c-muted);
-    transform: translateY(var(--open));
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 var(--open);
+    /* Scales from the corner the arc wraps */
+    transform-origin: 71.3% 71.3%;
+    transition:
+      opacity var(--t-handle) var(--ease),
+      visibility 0s linear var(--t-handle),
+      translate var(--t-map-open) var(--ease),
+      scale var(--t-handle) var(--ease);
   }
 
-  .handle::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: var(--s-2) solid currentColor;
-    border-top-color: transparent;
-    border-left-color: transparent;
-    border-bottom-right-radius: var(--r-xl);
+  .handle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
 
-  .stage[data-open] .handle:is(:hover, :focus-visible),
+  .handle path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-width var(--t-handle) var(--ease);
+  }
+
+  .stage[data-open] .handle {
+    opacity: 0.25;
+    visibility: visible;
+    transition:
+      opacity var(--t-handle) var(--ease),
+      visibility 0s,
+      translate var(--t-map-open) var(--ease),
+      scale var(--t-handle) var(--ease);
+  }
+
+  .stage[data-open] .handle:hover {
+    opacity: 0.55;
+    scale: 1.08;
+  }
+
   .stage[data-dragging] .handle {
-    opacity: 1;
-    transition-delay: 0s;
+    opacity: 0.8;
+    scale: 1.08;
+  }
+
+  .stage[data-dragging] .handle path {
+    stroke-width: 6;
+  }
+
+  .handle:focus-visible {
+    opacity: 0.55;
+    outline: var(--s-2) solid var(--c-accent);
+    outline-offset: 0;
+  }
+
+  /* Phones: a taller map, so the message window never covers most of it */
+  @media (max-width: 767px) {
+    .map {
+      aspect-ratio: var(--map-ratio-m);
+    }
+
+    .note {
+      max-width: calc(100% - 2 * var(--s-12));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -142,6 +237,11 @@ import { place } from '../data/site';
     pointer-events: none;
   }
 
+  .map :global(.pin-wrap[data-flip]) {
+    flex-direction: row-reverse;
+    translate: calc(var(--pin) - 100%) 0;
+  }
+
   .map :global(.pin) {
     position: relative;
     flex: none;
@@ -157,7 +257,12 @@ import { place } from '../data/site';
     inset: 0;
     border-radius: inherit;
     background: var(--c-accent-glow);
-    animation: pulse var(--t-pulse) var(--ease) infinite;
+    opacity: 0;
+  }
+
+  /* Pulse a few times on arrival only: nothing keeps animating in the background */
+  .stage[data-open] .map :global(.pin::after) {
+    animation: pulse var(--t-pulse) var(--ease) var(--pulse-count);
   }
 
   .map :global(.pin-label) {
@@ -210,12 +315,17 @@ import { place } from '../data/site';
     const handle = document.querySelector<HTMLElement>('[data-map-handle]');
     if (!el || !stage || !handle) return;
     const stopStage = initMapStage(stage, el, handle);
+    const note = stage.querySelector<HTMLElement>('[data-note]');
     let unmount = () => {};
+    let gone = false;
     const io = new IntersectionObserver(
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        unmount = await mountMap(el);
+        const stop = await mountMap(el, note);
+        // Left the page while the map code was loading: tear it down at once.
+        if (gone) stop();
+        else unmount = stop;
       },
       { rootMargin: '200px' },
     );
@@ -223,6 +333,7 @@ import { place } from '../data/site';
     document.addEventListener(
       'astro:before-swap',
       () => {
+        gone = true;
         io.disconnect();
         stopStage();
         unmount();
