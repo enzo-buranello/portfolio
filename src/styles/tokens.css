@@ -69,10 +69,6 @@
   --bubble-gap: 10px;
   --bubble-rise: 4px;
   --pin: 12px;
-  /* Reading halo: very light band behind the sharpest paragraph, overflowing the text column */
-  --c-halo: #f5f5f5;
-  --halo-out: -40px;
-  --halo-out-m: -16px;
   --map-ratio: 715 / 316;
   --map-ratio-m: 4 / 3;
   --handle: 44px;
@@ -122,10 +118,6 @@
   --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Slight overshoot, for the map's spring-back past its bounds */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --ease-halo: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-halo: 600ms;
-  --t-halo-fade: 450ms;
-  --t-halo-reduced: 200ms;
   --t-spring: 420ms;
   --t-spring-reduced: 150ms;
   --rv-rise: 12px;

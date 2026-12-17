@@ -300,48 +300,6 @@ a .w > span {
   opacity: 0;
 }
 
-/* Reading halo (About): one light band behind the sharpest paragraph, placed in JS (reveal.ts).
-   Sharp top and bottom edges; it fades out on the sides only. */
-.has-halo {
-  position: relative;
-  isolation: isolate;
-}
-
-.focus-halo {
-  position: absolute;
-  left: var(--halo-out);
-  right: var(--halo-out);
-  top: 0;
-  height: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  background: var(--c-halo);
-  -webkit-mask: linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000);
-  mask: linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000);
-  transition:
-    transform var(--t-halo) var(--ease-halo),
-    height var(--t-halo) var(--ease-halo),
-    opacity var(--t-halo-fade) ease;
-  will-change: transform;
-}
-
-.focus-halo[data-instant] {
-  transition: opacity var(--t-halo-fade) ease;
-}
-
-@media (max-width: 699px) {
-  .focus-halo {
-    --halo-out: var(--halo-out-m);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .focus-halo {
-    transition: opacity var(--t-halo-reduced) ease;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
