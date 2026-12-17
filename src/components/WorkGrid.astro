@@ -19,6 +19,10 @@ const { projects } = Astro.props;
     gap: var(--s-48) var(--s-24);
   }
 
+  .grid :global(.featured) {
+    grid-column: 1 / -1;
+  }
+
   @media (max-width: 767px) {
     .grid {
       grid-template-columns: minmax(0, 1fr);

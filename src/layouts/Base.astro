@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { ClientRouter, fade } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
+import CardCursor from '../components/CardCursor.astro';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
 
@@ -39,6 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <slot />
       </main>
     </div>
+    <CardCursor />
     <script>
       import { initReveal } from '../scripts/reveal';
 

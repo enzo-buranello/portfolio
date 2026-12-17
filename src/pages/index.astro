@@ -2,11 +2,23 @@
 import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import { getProjects } from '../lib/work';
+import { work } from '../data/site';
 
 const projects = await getProjects();
 ---
 
 <Base>
-  <h1 class="sr-only">Work</h1>
+  <h1 class="intro">{work.intro}</h1>
   <WorkGrid projects={projects} />
 </Base>
+
+<style>
+  .intro {
+    max-width: var(--measure-intro);
+    margin-bottom: var(--s-56);
+    font-size: var(--fs-m);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-ui);
+    color: var(--c-muted);
+  }
+</style>

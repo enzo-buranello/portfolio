@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import Media from './Media.astro';
 import { resolveMedia } from '../lib/media';
 import { projectUrl, type Project } from '../lib/work';
@@ -8,15 +9,37 @@ interface Props {
   eager?: boolean;
 }
 const { project, eager } = Astro.props;
-const { title, platform, year, cover } = project.data;
+const { title, platform, year, cover, icon, summary, hoverLabel, featured } = project.data;
+
+const iconMedia = resolveMedia(icon);
+const iconSrc =
+  iconMedia?.kind === 'image'
+    ? (await getImage({ src: iconMedia.image, width: 40, height: 40 })).src
+    : iconMedia?.kind === 'gif'
+      ? iconMedia.src
+      : undefined;
+const cursorLabel = `${featured ? hoverLabel : title} · View project →`;
 ---
 
-<li class="card reveal" data-reveal="fade">
-  <a class="ui-link" href={projectUrl(project.id)} data-card>
+<li class:list={['card reveal', { featured }]} data-reveal="fade">
+  <a
+    class="ui-link"
+    href={projectUrl(project.id)}
+    data-card
+    data-id={project.id}
+    data-label={cursorLabel}
+    data-icon={iconSrc}
+  >
     <div class="cover">
-      <Media media={resolveMedia(cover)} sizes="(max-width: 767px) 100vw, 346px" widths={[346, 692, 1040]} eager={eager} />
+      <Media
+        media={resolveMedia(cover)}
+        sizes={featured ? '(max-width: 767px) 100vw, 715px' : '(max-width: 767px) 100vw, 346px'}
+        widths={featured ? [715, 1430] : [346, 692, 1040]}
+        eager={eager}
+      />
     </div>
     <h2 class="title">{title}</h2>
+    {featured && <p class="summary">{summary}</p>}
     <p class="meta">{platform} · {year}</p>
   </a>
 </li>
@@ -32,6 +55,10 @@ const { title, platform, year, cover } = project.data;
     background: var(--c-soft);
     overflow: hidden;
     margin-bottom: var(--s-16);
+  }
+
+  .featured .cover {
+    aspect-ratio: var(--cover-ratio-wide);
   }
 
   .cover :global(img),
@@ -59,10 +86,24 @@ const { title, platform, year, cover } = project.data;
     color: var(--c-accent);
   }
 
+  .summary {
+    max-width: var(--measure-summary);
+    margin-top: var(--s-6);
+    font-size: var(--fs-s);
+    line-height: var(--lh-ui);
+    color: var(--c-muted);
+  }
+
   .meta {
     font-size: var(--fs-s);
     line-height: var(--lh-ui);
     color: var(--c-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a {
+      cursor: none;
+    }
   }
 </style>
 

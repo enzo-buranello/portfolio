@@ -1,0 +1,69 @@
+<div class="cursor" aria-hidden="true" data-cursor><span class="ic"></span><span class="label"></span></div>
+
+<style>
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-6);
+    padding: var(--s-4) var(--cursor-pad-end) var(--s-4) var(--s-4);
+    font-size: var(--fs-cursor);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-ui);
+    white-space: nowrap;
+    color: var(--c-bg);
+    background: var(--c-text);
+    border-radius: var(--r-pill);
+    pointer-events: none;
+    opacity: 0;
+    scale: var(--cursor-from);
+    transform-origin: top left;
+    transition:
+      opacity var(--t-cursor) var(--ease-out),
+      scale var(--t-cursor) var(--ease-out);
+  }
+
+  .cursor[data-on] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .cursor[data-on][data-press] {
+    scale: var(--cursor-press);
+  }
+
+  .ic {
+    flex: none;
+    width: var(--cursor-icon);
+    height: var(--cursor-icon);
+    border-radius: var(--r-full);
+    background: var(--c-muted) center / cover no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor,
+    .cursor[data-on][data-press] {
+      scale: 1;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .cursor {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initCursor } from '../scripts/cursor';
+
+  let stop = () => {};
+  document.addEventListener('astro:page-load', () => {
+    stop();
+    stop = initCursor();
+  });
+  document.addEventListener('astro:before-swap', () => stop());
+</script>

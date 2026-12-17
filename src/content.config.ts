@@ -14,6 +14,7 @@ const work = defineCollection({
     summary: z.string(),
     order: z.number(),
     hoverLabel: z.string(),
+    featured: z.boolean().optional(),
   }),
 });
 

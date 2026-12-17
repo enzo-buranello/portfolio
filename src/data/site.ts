@@ -25,6 +25,10 @@ export const about = {
   location: "I'm currently in Périgueux, France, and open to moving for the right team.",
 };
 
+export const work = {
+  intro: 'Five products, designed and built on my own. From an agent that plans trips to tools for designers.',
+};
+
 export const place = {
   name: 'Périgueux',
   lng: 0.7212,

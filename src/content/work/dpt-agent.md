@@ -6,8 +6,9 @@ role: "Conversation design, product & data"
 icon: ""
 cover: ""
 summary: "The AI agent that helps visitors plan a stay in the Dordogne."
-order: 2
+order: 0
 hoverLabel: "DPT agent, Web"
+featured: true
 ---
 
 ## Problem
