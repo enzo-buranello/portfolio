@@ -40,9 +40,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <slot />
       </main>
     </div>
+    <div class="fog fog-top" aria-hidden="true"></div>
+    <div class="fog fog-bottom" aria-hidden="true"></div>
     <CardCursor />
     <script>
       import { initReveal } from '../scripts/reveal';
+      import { initFog } from '../scripts/fog';
+
+      initFog();
 
       let stop = () => {};
       document.addEventListener('astro:page-load', () => {

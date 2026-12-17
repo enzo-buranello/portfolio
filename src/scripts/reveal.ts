@@ -8,8 +8,8 @@ const FIRST_DELAY = 150;
 const FONT_TIMEOUT = 1000;
 const RESIZE_DEBOUNCE = 150;
 const TRIGGER = 0.85;
-const FOCUS_MIN = 0.35;
-const FOCUS_GAIN = 1.3;
+const FOCUS_MIN = 0.28;
+const FOCUS_GAIN = 1.8;
 const EDGE = 0.25;
 
 type Block = { el: HTMLElement; text: boolean; words: HTMLElement[]; revealed: boolean };
@@ -99,7 +99,8 @@ export function initReveal() {
       let o = Math.max(FOCUS_MIN, 1 - FOCUS_GAIN * d);
       const target = scrollY + centre - mid;
       if (target > max || block === last) o += (1 - o) * toBottom;
-      else if (target < 0) o += (1 - o) * toTop;
+      // First screen stays sharp at load, then focus takes over as you scroll.
+      else if (target < 0 || scrollY + r.top < vh * TRIGGER) o += (1 - o) * toTop;
       block.el.style.opacity = String(o);
     }
   };

@@ -149,6 +149,46 @@ a:hover {
   }
 }
 
+/* Fog: fixed fades above content, under nav (.side) and Contact */
+.side {
+  z-index: 3;
+}
+
+.fog {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-fog) var(--ease);
+}
+
+.fog[data-on] {
+  opacity: 1;
+}
+
+.fog-top {
+  top: 0;
+  height: var(--fog-top);
+  background: linear-gradient(to bottom, var(--c-bg) 0%, rgb(255 255 255 / 0.85) 35%, rgb(255 255 255 / 0) 100%);
+}
+
+.fog-bottom {
+  bottom: 0;
+  height: var(--fog-bottom);
+  background: linear-gradient(to top, var(--c-bg) 0%, rgb(255 255 255 / 0.85) 35%, rgb(255 255 255 / 0) 100%);
+}
+
+@media (max-width: 767px) {
+  .fog-top {
+    height: var(--fog-top-m);
+  }
+
+  .fog-bottom {
+    height: var(--fog-bottom-m);
+  }
+}
+
 /* Reveal: arrival (words / children) + reading focus (block opacity, set in JS) */
 @keyframes rv-failsafe {
   to {
