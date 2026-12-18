@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { ClientRouter, fade } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import CardCursor from '../components/CardCursor.astro';
+import Ask from '../components/Ask.astro';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
 
@@ -43,6 +44,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div class="fog fog-top" aria-hidden="true"></div>
     <div class="fog fog-bottom" aria-hidden="true"></div>
     <CardCursor />
+    <Ask />
     <script>
       import { initReveal } from '../scripts/reveal';
       import { initFog } from '../scripts/fog';

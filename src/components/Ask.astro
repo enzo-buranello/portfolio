@@ -1,0 +1,457 @@
+---
+import { askCopy, askImages, questions, rules } from '../data/ask';
+import { site } from '../data/site';
+
+const mailto = `mailto:${site.email}`;
+---
+
+<div class="ask" data-ask transition:persist="ask">
+  <button
+    type="button"
+    class="trigger"
+    popovertarget="ask-pop"
+    aria-controls="ask-pop"
+    aria-expanded="false"
+    aria-label={askCopy.label}
+    data-ask-trigger
+  >
+    <span class="peek" aria-hidden="true">
+      <span class="lean" data-ask-lean>
+        <img class="mascot breathe" src={askImages.idle} width="600" height="600" alt="" decoding="async" data-ask-img />
+      </span>
+    </span>
+    <span class="hint" aria-hidden="true">{askCopy.hint}</span>
+  </button>
+
+  <div id="ask-pop" class="pop" popover aria-label="Ask" data-ask-pop>
+    <span class="perch" aria-hidden="true">
+      <span class="anim" data-ask-anim>
+        <img class="mascot" src={askImages.idle} width="600" height="600" alt="" decoding="async" data-ask-open-img />
+      </span>
+    </span>
+
+    <div class="head">
+      <p>{askCopy.header}</p>
+      <button type="button" class="link" popovertarget="ask-pop" popovertargetaction="hide">{askCopy.close}</button>
+    </div>
+
+    <div class="body">
+      <div data-ask-start>
+        <p class="lead">{askCopy.intro}</p>
+        <ul class="chips">
+          {
+            questions.map((q) => (
+              <li>
+                <button type="button" class="chip" data-ask-q={q.id}>
+                  {q.question}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="thread" aria-live="polite" data-ask-thread hidden>
+        <p class="bubble" data-ask-bubble></p>
+        <p class="thinking" data-ask-thinking hidden>{askCopy.thinking}</p>
+        <div class="reply" data-ask-reply hidden>
+          <p class="lead" data-ask-answer></p>
+          <a class="cta" data-ask-cta></a>
+          <button type="button" class="link" aria-expanded="false" data-ask-why-toggle>{askCopy.why}</button>
+          <p class="why" data-ask-why hidden><span class="num" data-ask-why-num></span> <span data-ask-why-text></span></p>
+          <button type="button" class="link" data-ask-again>{askCopy.again}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <a class="link" href={mailto}>{askCopy.direct}</a>
+      <button type="button" class="link" aria-expanded="false" aria-controls="ask-rules" data-ask-rules-toggle>
+        {askCopy.rulesToggle}
+      </button>
+      <ol id="ask-rules" class="rules" hidden data-ask-rules>
+        {rules.map((rule) => <li>{rule}</li>)}
+      </ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Closed: a head peeking from the bottom edge, just right of Contact (--ask-left set in JS) */
+  .ask {
+    position: fixed;
+    left: var(--ask-left, calc(var(--bp-pad) + var(--s-96)));
+    bottom: 0;
+    z-index: var(--ask-z);
+  }
+
+  .trigger {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .peek {
+    display: block;
+    width: var(--ask-img);
+    height: var(--ask-peek);
+    overflow: hidden;
+    transition: height var(--t-ask-peek) var(--ease);
+  }
+
+  .trigger:is(:hover, :focus-visible) .peek {
+    height: var(--ask-peek-hover);
+  }
+
+  .lean {
+    display: block;
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+
+  .mascot {
+    display: block;
+    width: var(--ask-img);
+    height: var(--ask-img);
+    transform-origin: 50% 85%;
+  }
+
+  .breathe {
+    animation: ask-breathe var(--t-ask-breathe) ease-in-out infinite alternate;
+  }
+
+  .hint {
+    position: absolute;
+    left: calc(100% + var(--s-8));
+    bottom: var(--s-24);
+    padding: var(--s-6) var(--s-12);
+    border-radius: var(--r-pill);
+    background: var(--c-ask);
+    color: var(--c-ask-text);
+    font-size: var(--fs-ask-ui);
+    line-height: var(--lh-ui);
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0 var(--s-4);
+    pointer-events: none;
+    transition:
+      opacity var(--t-ask-peek) var(--ease),
+      translate var(--t-ask-peek) var(--ease);
+  }
+
+  .trigger:is(:hover, :focus-visible) .hint {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .trigger:focus-visible {
+    outline: none;
+  }
+
+  .trigger:focus-visible .peek {
+    outline: var(--s-2) solid var(--c-accent);
+    outline-offset: calc(-1 * var(--s-2));
+    border-radius: var(--r-s) var(--r-s) 0 0;
+  }
+
+  /* Open: the closed head goes down out of sight */
+  .ask[data-open] .peek {
+    height: 0;
+  }
+
+  .ask[data-open] .hint {
+    opacity: 0;
+  }
+
+  /* Panel: the only dark block of the site */
+  .pop {
+    position: fixed;
+    inset: auto;
+    left: var(--ask-pop-left, var(--bp-pad));
+    bottom: var(--ask-panel-bottom);
+    width: var(--ask-panel-w);
+    margin: 0;
+    padding: var(--ask-panel-pad);
+    border: 0;
+    border-radius: var(--ask-panel-r);
+    background: var(--c-ask);
+    color: var(--c-ask-text);
+    font-size: var(--fs-s);
+    line-height: var(--lh-ui);
+    overflow: visible;
+  }
+
+  /* hidden wins over the grid/flex displays below */
+  .pop [hidden] {
+    display: none;
+  }
+
+  .pop::backdrop {
+    background: var(--c-veil);
+  }
+
+  /* The open mascot sits on the panel's top edge, which cuts it: --ask-peek-open shows above */
+  .perch {
+    position: absolute;
+    left: var(--ask-panel-pad);
+    bottom: 100%;
+    width: var(--ask-img-open);
+    height: calc(var(--ask-peek-open) + var(--ask-jump-room));
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .anim {
+    display: block;
+    margin-top: var(--ask-jump-room);
+    transform-origin: 50% 100%;
+  }
+
+  .perch .mascot {
+    width: var(--ask-img-open);
+    height: var(--ask-img-open);
+  }
+
+  .anim[data-anim='think'] {
+    animation: ask-sway var(--t-ask-sway) ease-in-out infinite;
+  }
+
+  .anim[data-anim='answer'] {
+    animation: ask-jump var(--t-ask-jump) var(--ease) 1;
+  }
+
+  .anim[data-anim='unsure'] {
+    animation: ask-unsure var(--t-ask-jump) var(--ease) 1;
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-12);
+    font-size: var(--fs-ask-ui);
+    color: var(--c-ask-muted);
+  }
+
+  .body {
+    margin-top: var(--s-12);
+  }
+
+  .lead {
+    font-size: var(--fs-s);
+    line-height: var(--lh-ui);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-8);
+    margin-top: var(--s-16);
+  }
+
+  .chip {
+    padding: var(--s-8) var(--s-12);
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--c-ask-chip);
+    color: var(--c-ask-text);
+    font: inherit;
+    font-size: var(--fs-ask-ui);
+    line-height: var(--lh-ui);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--t-ui) var(--ease);
+  }
+
+  .chip:hover {
+    background: var(--c-ask-bubble);
+  }
+
+  .thread {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .bubble {
+    justify-self: end;
+    max-width: 85%;
+    padding: var(--s-8) var(--s-12);
+    border-radius: var(--r-m);
+    background: var(--c-ask-bubble);
+    font-size: var(--fs-ask-ui);
+  }
+
+  .thinking {
+    color: var(--c-ask-muted);
+    font-size: var(--fs-ask-ui);
+  }
+
+  .reply {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-10);
+  }
+
+  .cta {
+    color: var(--c-ask-text);
+    font-size: var(--fs-ask-ui);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+    text-decoration-thickness: var(--underline-width);
+  }
+
+  .why {
+    color: var(--c-ask-muted);
+    font-size: var(--fs-ask-ui);
+  }
+
+  .num {
+    color: var(--c-accent);
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-ask-muted);
+    font: inherit;
+    font-size: var(--fs-ask-ui);
+    line-height: var(--lh-ui);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--t-ui) var(--ease);
+  }
+
+  .link:hover,
+  .cta:hover {
+    color: var(--c-accent);
+  }
+
+  .pop :focus-visible {
+    outline: var(--s-2) solid var(--c-accent);
+    outline-offset: var(--s-2);
+  }
+
+  .foot {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-8);
+    margin-top: var(--s-24);
+  }
+
+  .rules {
+    display: grid;
+    gap: var(--s-4);
+    padding-left: var(--s-16);
+    color: var(--c-ask-muted);
+    font-size: var(--fs-ask-ui);
+    list-style: decimal;
+  }
+
+  .rules ::marker {
+    color: var(--c-accent);
+  }
+
+  @media (max-width: 767px) {
+    .peek,
+    .mascot {
+      width: var(--ask-img-m);
+    }
+
+    .mascot {
+      height: var(--ask-img-m);
+    }
+
+    .peek {
+      height: var(--ask-peek-m);
+    }
+
+    .trigger:is(:hover, :focus-visible) .peek {
+      height: var(--ask-peek-m);
+    }
+
+    .pop {
+      left: var(--bp-pad);
+      right: var(--bp-pad);
+      bottom: var(--ask-panel-bottom-m);
+      width: auto;
+    }
+
+    .perch .mascot {
+      width: var(--ask-img-open);
+      height: var(--ask-img-open);
+    }
+  }
+
+  @keyframes ask-breathe {
+    from {
+      transform: scale(1, 1);
+    }
+    to {
+      transform: scale(1.025, 0.97);
+    }
+  }
+
+  @keyframes ask-sway {
+    0%,
+    100% {
+      transform: rotate(calc(-1 * var(--ask-lean)));
+    }
+    50% {
+      transform: rotate(var(--ask-lean));
+    }
+  }
+
+  @keyframes ask-jump {
+    0% {
+      transform: none;
+    }
+    40% {
+      transform: translateY(var(--ask-jump));
+    }
+    70% {
+      transform: translateY(0) scale(1.1, 0.88);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes ask-unsure {
+    0% {
+      transform: none;
+    }
+    30% {
+      transform: scale(1.07, 0.86);
+    }
+    45% {
+      transform: scale(1.07, 0.86) translateX(-3px);
+    }
+    60% {
+      transform: scale(1.04, 0.92) translateX(3px);
+    }
+    75% {
+      transform: scale(1.02, 0.96) translateX(-2px);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .breathe,
+    .anim[data-anim] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { initAsk } from '../scripts/ask';
+
+  initAsk();
+</script>

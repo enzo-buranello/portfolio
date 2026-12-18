@@ -86,6 +86,29 @@
   --cursor-pad-end: 14px;
   --dock-h: 56px;
 
+  /* Ask (portfolio agent): the only dark block of the site */
+  --c-ask: #111;
+  --c-ask-text: #fff;
+  --c-ask-muted: #9a9a9a;
+  --c-ask-chip: #222;
+  --c-ask-bubble: #2a2a2a;
+  --fs-ask-ui: 13px;
+  --ask-gap: 24px;
+  --ask-img: 120px;
+  --ask-peek: 62px;
+  --ask-peek-hover: 96px;
+  --ask-img-m: 96px;
+  --ask-peek-m: 48px;
+  --ask-img-open: 220px;
+  --ask-peek-open: 128px;
+  --ask-jump-room: 40px;
+  --ask-panel-w: 320px;
+  --ask-panel-r: 22px;
+  --ask-panel-pad: 20px;
+  --ask-panel-bottom: 84px;
+  --ask-panel-bottom-m: 72px;
+  --ask-z: 4;
+
   /* Radius */
   --r-xs: 5px;
   --r-s: 8px;
@@ -126,4 +149,11 @@
   --cursor-lerp: 0.22;
   --cursor-from: 0.85;
   --cursor-press: 0.94;
+  /* Ask */
+  --t-ask-breathe: 3.4s;
+  --t-ask-peek: 250ms;
+  --t-ask-sway: 2.6s;
+  --t-ask-jump: 600ms;
+  --ask-lean: 4deg;
+  --ask-jump: -18px;
 }
