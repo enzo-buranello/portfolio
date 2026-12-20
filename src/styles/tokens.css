@@ -119,6 +119,13 @@
   --ask-guide-gap: 16px;
   --ask-guide-bubble-w: 260px;
   --ask-guide-bubble-min: 200px;
+  /* Ask wake-up wave (first open of the session) */
+  --ask-wave-z: 3;
+  --ask-wave-ring: 80px;
+  --ask-wave-edge: 1.5px;
+  --ask-wave-blur: 3px;
+  --ask-wave-bright: 1.06;
+  --c-ask-wave-edge: rgb(255 79 26 / 0.15);
 
   /* Radius */
   --r-xs: 5px;
@@ -171,4 +178,7 @@
   --t-ask-focus-out: 200ms;
   --t-ask-travel: 450ms;
   --t-ask-return: 200ms;
+  --t-ask-wave: 1100ms;
+  --t-ask-wave-fade: 300ms;
+  --ease-ask-wave: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

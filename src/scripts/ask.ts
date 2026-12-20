@@ -25,6 +25,10 @@ const SCROLL_STILL = 6;
 const TALL_MARGIN = 96;
 const ARRIVE_DELAY = 250;
 const GESTURE_MAX = 800;
+// Wake-up wave, first open of the session only: the panel opens WAVE_OPEN ms after the wave leaves.
+const WAVE_KEY = 'ask-woke';
+const WAVE_OPEN = 250;
+const WAVE_CLEANUP = 1300;
 const ASK_URL = import.meta.env.PUBLIC_ASK_URL as string | undefined;
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -329,6 +333,60 @@ export function initAsk() {
   pop.addEventListener('beforetoggle', (e) => {
     if ((e as ToggleEvent).newState === 'open') place();
   });
+  // ── Wake-up wave ─────────────────────────────────────────────────────────────
+  // The first click of the session on the mascot sends a ring through the page, the head hops, and the panel
+  // follows WAVE_OPEN ms later. Never again in this tab (sessionStorage), never under reduced motion.
+  const peekEl = $('[data-ask-peek]', root);
+  const woke = () => {
+    try {
+      return sessionStorage.getItem(WAVE_KEY) === '1';
+    } catch {
+      return true;
+    }
+  };
+  const canWave = () =>
+    !reduce.matches &&
+    CSS.supports('(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))') &&
+    'registerProperty' in CSS;
+  const wave = () => {
+    const r = peekEl.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = innerHeight - r.height / 2;
+    const el = document.createElement('div');
+    el.className = 'ask-wave';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--ask-wave-x', `${x}px`);
+    el.style.setProperty('--ask-wave-y', `${y}px`);
+    el.style.setProperty('--ask-wave-end', `${Math.ceil(Math.hypot(innerWidth, innerHeight))}px`);
+    document.body.append(el);
+    let gone = false;
+    const remove = () => {
+      if (gone) return;
+      gone = true;
+      el.remove();
+    };
+    el.addEventListener('animationend', (e) => e.animationName.includes('fade') && remove());
+    window.setTimeout(remove, WAVE_CLEANUP);
+    peekEl.removeAttribute('data-jump');
+    void peekEl.offsetWidth;
+    peekEl.setAttribute('data-jump', '');
+    peekEl.addEventListener('animationend', () => peekEl.removeAttribute('data-jump'), { once: true });
+  };
+  trigger.addEventListener('click', (e) => {
+    if (isOpen() || woke() || !canWave()) return;
+    try {
+      sessionStorage.setItem(WAVE_KEY, '1');
+    } catch {
+      return;
+    }
+    // Cancels the popovertarget toggle: the panel opens on the wave's beat instead.
+    e.preventDefault();
+    wave();
+    window.setTimeout(() => {
+      if (!isOpen()) pop.showPopover();
+    }, WAVE_OPEN);
+  });
+
   pop.addEventListener('toggle', (e) => {
     const open = (e as ToggleEvent).newState === 'open';
     trigger.setAttribute('aria-expanded', String(open));
