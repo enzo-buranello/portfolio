@@ -16,7 +16,7 @@ const format = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric
       items.map(({ entry, Content }) => {
         const media = resolveMedia(entry.data.media);
         return (
-          <li class="item">
+          <li class="item" data-ask-anchor={`lab-${entry.id}`}>
             <article>
               {media && (
                 <div class="reveal" data-reveal="fade">

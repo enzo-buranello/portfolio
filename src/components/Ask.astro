@@ -1,8 +1,5 @@
 ---
 import { askCopy, askImages, questions, rules } from '../data/ask';
-import { site } from '../data/site';
-
-const mailto = `mailto:${site.email}`;
 ---
 
 <div class="ask" data-ask transition:persist="ask">
@@ -35,37 +32,38 @@ const mailto = `mailto:${site.email}`;
       <button type="button" class="link" popovertarget="ask-pop" popovertargetaction="hide">{askCopy.close}</button>
     </div>
 
-    <div class="body">
-      <div data-ask-start>
-        <p class="lead">{askCopy.intro}</p>
-        <ul class="chips">
-          {
-            questions.map((q) => (
-              <li>
-                <button type="button" class="chip" data-ask-q={q.id}>
-                  {q.question}
-                </button>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="thread" aria-live="polite" data-ask-thread hidden>
-        <p class="bubble" data-ask-bubble></p>
-        <p class="thinking" data-ask-thinking hidden>{askCopy.thinking}</p>
-        <div class="reply" data-ask-reply hidden>
-          <p class="lead" data-ask-answer></p>
-          <a class="cta" data-ask-cta></a>
-          <button type="button" class="link" aria-expanded="false" data-ask-why-toggle>{askCopy.why}</button>
-          <p class="why" data-ask-why hidden><span class="num" data-ask-why-num></span> <span data-ask-why-text></span></p>
-          <button type="button" class="link" data-ask-again>{askCopy.again}</button>
-        </div>
-      </div>
+    <div class="body" data-ask-body>
+      <p class="lead" data-ask-intro>{askCopy.intro}</p>
+      <div class="thread" aria-live="polite" data-ask-thread></div>
     </div>
 
+    <ul class="chips" data-ask-chips>
+      {
+        questions.map((q) => (
+          <li>
+            <button type="button" class="chip" data-ask-q={q.id}>
+              {q.question}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <form class="field" data-ask-form>
+      <label class="sr-only" for="ask-input">{askCopy.inputLabel}</label>
+      <input
+        id="ask-input"
+        class="input"
+        type="text"
+        maxlength="200"
+        autocomplete="off"
+        enterkeyhint="send"
+        placeholder={askCopy.placeholder}
+        data-ask-input
+      />
+    </form>
+
     <div class="foot">
-      <a class="link" href={mailto}>{askCopy.direct}</a>
       <button type="button" class="link" aria-expanded="false" aria-controls="ask-rules" data-ask-rules-toggle>
         {askCopy.rulesToggle}
       </button>
@@ -73,6 +71,30 @@ const mailto = `mailto:${site.email}`;
         {rules.map((rule) => <li>{rule}</li>)}
       </ol>
     </div>
+
+    <template data-ask-tpl>
+      <div class="turn">
+        <p class="bubble" data-q></p>
+        <p class="thinking" data-thinking>{askCopy.thinking}</p>
+        <div class="reply" data-reply hidden>
+          <p class="lead" data-a></p>
+          <a class="cta" data-cta hidden></a>
+          <button type="button" class="link" aria-expanded="false" data-why-toggle>{askCopy.why}</button>
+          <p class="why" data-why hidden><span class="num" data-why-num></span> <span data-why-text></span></p>
+          <button type="button" class="chip" data-follow hidden></button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Focus mode: the mascot leaves its place and sits by the block it shows, with the answer beside it -->
+  <div class="guide" data-ask-guide hidden>
+    <span class="guide-mascot" aria-hidden="true" data-ask-guide-mascot>
+      <span class="guide-jump" data-ask-guide-jump>
+        <img class="guide-img" src={askImages.answer} width="600" height="600" alt="" decoding="async" />
+      </span>
+    </span>
+    <p class="guide-bubble" tabindex="-1" data-ask-guide-text></p>
   </div>
 </div>
 
@@ -236,8 +258,14 @@ const mailto = `mailto:${site.email}`;
     color: var(--c-ask-muted);
   }
 
+  /* The conversation scrolls inside the panel; the pills and the field stay put below it */
   .body {
+    max-height: var(--ask-thread-max);
     margin-top: var(--s-12);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-ask-chip) transparent;
   }
 
   .lead {
@@ -272,7 +300,49 @@ const mailto = `mailto:${site.email}`;
 
   .thread {
     display: grid;
+    gap: var(--s-24);
+  }
+
+  .thread:empty {
+    display: none;
+  }
+
+  .turn {
+    display: grid;
     gap: var(--s-12);
+  }
+
+  .field {
+    margin-top: var(--s-16);
+  }
+
+  .input {
+    width: 100%;
+    padding: var(--ask-field-pad);
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--c-ask-field);
+    color: var(--c-ask-text);
+    font: inherit;
+    font-size: var(--fs-ask-field);
+    line-height: var(--lh-ui);
+  }
+
+  .input::placeholder {
+    color: var(--c-ask-muted);
+  }
+
+  .input:focus {
+    outline: none;
+  }
+
+  .input:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--c-ask-muted);
+  }
+
+  .input:disabled {
+    opacity: 0.6;
   }
 
   .bubble {
@@ -340,7 +410,7 @@ const mailto = `mailto:${site.email}`;
     display: grid;
     justify-items: start;
     gap: var(--s-8);
-    margin-top: var(--s-24);
+    margin-top: var(--s-16);
   }
 
   .rules {
@@ -354,6 +424,102 @@ const mailto = `mailto:${site.email}`;
 
   .rules ::marker {
     color: var(--c-accent);
+  }
+
+  /* Away: the closed head is gone while the mascot sits by a block */
+  .ask[data-away] .peek {
+    height: 0;
+    transition: none;
+  }
+
+  .ask[data-away] .hint {
+    opacity: 0;
+  }
+
+  .guide {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .guide-mascot {
+    position: absolute;
+    width: var(--ask-guide-img);
+    height: var(--ask-guide-img);
+    transform-origin: 0 0;
+  }
+
+  .guide-mascot[data-fly] {
+    transition: transform var(--t-ask-travel) var(--ease);
+  }
+
+  .guide-mascot[data-fly='back'] {
+    transition-duration: var(--t-ask-return);
+  }
+
+  .guide-jump {
+    display: block;
+    transform-origin: 50% 100%;
+  }
+
+  .guide-jump[data-anim] {
+    animation: ask-jump var(--t-ask-jump) var(--ease) 1;
+  }
+
+  .guide-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Same dark style as the panel */
+  .guide-bubble {
+    position: absolute;
+    margin: 0;
+    padding: var(--s-12) var(--s-16);
+    border-radius: var(--r-l);
+    background: var(--c-ask);
+    color: var(--c-ask-text);
+    font-size: var(--fs-s);
+    line-height: var(--lh-ui);
+    opacity: 0;
+    translate: 0 var(--s-4);
+    transition:
+      opacity var(--t-ask-focus-in) var(--ease),
+      translate var(--t-ask-focus-in) var(--ease);
+  }
+
+  .guide-bubble:empty {
+    display: none;
+  }
+
+  .guide-bubble[data-in] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .guide-bubble:focus {
+    outline: none;
+  }
+
+  /* Focus mode on the page: everything but the shown block (and Ask) blurs and fades */
+  :global([data-ask-fx]) {
+    transition:
+      filter var(--t-ask-focus-in) var(--ease),
+      opacity var(--t-ask-focus-in) var(--ease) !important;
+  }
+
+  :global(html[data-ask-leaving] [data-ask-fx]) {
+    transition-duration: var(--t-ask-focus-out) !important;
+  }
+
+  :global([data-ask-dim]) {
+    filter: blur(var(--ask-focus-blur));
+    opacity: var(--ask-focus-dim) !important;
+  }
+
+  :global(:is([data-ask-target], [data-ask-target] :is(.reveal, [data-focus], [data-reveal-children] > *))) {
+    opacity: 1 !important;
   }
 
   @media (max-width: 767px) {
@@ -444,8 +610,14 @@ const mailto = `mailto:${site.email}`;
 
   @media (prefers-reduced-motion: reduce) {
     .breathe,
-    .anim[data-anim] {
+    .anim[data-anim],
+    .guide-jump[data-anim] {
       animation: none;
+    }
+
+    /* Only opacity: no blur */
+    :global([data-ask-dim]) {
+      filter: none;
     }
   }
 </style>

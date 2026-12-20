@@ -1,6 +1,6 @@
 import { withBase } from '../lib/url';
 
-// Ask, the portfolio agent (v1): fixed questions and answers, no model behind it.
+// Ask, the portfolio agent (v2): three prewritten questions answered locally, free questions sent to the Worker.
 
 export type AskState = 'idle' | 'think' | 'answer' | 'unsure' | 'asleep';
 
@@ -20,6 +20,7 @@ export const rules = [
   'Speaks about Enzo, never as Enzo.',
   'Stays still while you read.',
   'Forgets you when you leave.',
+  'Stays on topic: Enzo and his work.',
 ];
 
 export type AskQuestion = {
@@ -44,9 +45,14 @@ export const askCopy = {
   intro: 'Ask about Enzo’s work. I answer in two lines and show you where it comes from.',
   thinking: 'Reading the case studies…',
   why: 'Why this answer',
-  again: 'Ask something else',
   emailCta: 'Email Enzo',
-  direct: 'Something else? Ask Enzo directly →',
+  placeholder: 'Ask about Enzo’s work',
+  inputLabel: 'Your question',
+  showMe: 'Show me →',
+  limited: 'That’s enough questions for today. Enzo will happily answer the rest.',
+  offline: 'I can’t reach my notes right now.',
+  limitedWhy: 'A daily limit keeps Ask calm and cheap to run. Enzo answers the rest himself.',
+  offlineWhy: 'Without my notes I could only guess, so I hand you to Enzo.',
   rulesToggle: 'How Ask behaves',
   close: 'Close',
 };

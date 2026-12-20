@@ -21,7 +21,7 @@ const iconSrc =
 const cursorLabel = `${featured ? hoverLabel : title} · View project →`;
 ---
 
-<li class:list={['card reveal', { featured }]} data-reveal="fade">
+<li class:list={['card reveal', { featured }]} data-reveal="fade" data-ask-anchor={`work-${project.id}`}>
   <a
     class="ui-link"
     href={projectUrl(project.id)}

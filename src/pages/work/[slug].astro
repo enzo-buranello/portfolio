@@ -24,7 +24,7 @@ const { Content } = await render(project);
 
 <Base title={title} description={summary}>
   <article>
-    <header>
+    <header data-ask-anchor={`${project.id}-intro`}>
       <h1 class="title">{title}</h1>
       <p class="summary measure">{summary}</p>
       <p class="meta">{platform} · {year} · {role}</p>
@@ -34,7 +34,7 @@ const { Content } = await render(project);
       <Media media={resolveMedia(cover)} alt={`${title} cover`} sizes="(max-width: 767px) 100vw, 715px" widths={[715, 1430]} eager />
     </div>
 
-    <div class="prose">
+    <div class="prose" data-ask-sections={project.id}>
       <Content />
     </div>
 

@@ -108,6 +108,17 @@
   --ask-panel-bottom: 84px;
   --ask-panel-bottom-m: 72px;
   --ask-z: 4;
+  /* Ask v2: free field, conversation, focus mode */
+  --c-ask-field: #222;
+  --fs-ask-field: 15px;
+  --ask-field-pad: 12px 16px;
+  --ask-thread-max: min(46vh, 380px);
+  --ask-focus-blur: 4px;
+  --ask-focus-dim: 0.35;
+  --ask-guide-img: 96px;
+  --ask-guide-gap: 16px;
+  --ask-guide-bubble-w: 260px;
+  --ask-guide-bubble-min: 200px;
 
   /* Radius */
   --r-xs: 5px;
@@ -156,4 +167,8 @@
   --t-ask-jump: 600ms;
   --ask-lean: 4deg;
   --ask-jump: -18px;
+  --t-ask-focus-in: 300ms;
+  --t-ask-focus-out: 200ms;
+  --t-ask-travel: 450ms;
+  --t-ask-return: 200ms;
 }

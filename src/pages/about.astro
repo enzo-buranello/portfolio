@@ -16,13 +16,13 @@ import { about, site } from '../data/site';
         <span>{site.name}</span>
         <span class="role">{site.role}</span>
       </h1>
-      <p class="promise" data-focus>{about.promise}</p>
+      <p class="promise" data-focus data-ask-anchor="about-promise">{about.promise}</p>
     </header>
 
-    <p class="hook reveal">{about.hook}</p>
-    <p class="path measure reveal">{about.path}</p>
+    <p class="hook reveal" data-ask-anchor="about-hook">{about.hook}</p>
+    <p class="path measure reveal" data-ask-anchor="about-path">{about.path}</p>
 
-    <div class="built">
+    <div class="built" data-ask-anchor="about-built">
       <p class="measure reveal">
         {about.built.lead}{' '}
         <ProjectLink project={about.built.links[0].project}>{about.built.links[0].text}</ProjectLink> to{' '}
@@ -34,7 +34,7 @@ import { about, site } from '../data/site';
       </div>
     </div>
 
-    <div class="map-block" data-map-block>
+    <div class="map-block" data-map-block data-ask-anchor="about-location">
       <LiveMap>{about.location}</LiveMap>
     </div>
 

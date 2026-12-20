@@ -87,6 +87,14 @@ export function initReveal() {
   let frame = 0;
   let resizeTimer = 0;
   let observer: IntersectionObserver | null = null;
+  let paused = document.documentElement.hasAttribute('data-ask-focus');
+  const onAsk = (e: Event) => {
+    paused = (e as CustomEvent<boolean>).detail;
+    if (paused) return;
+    for (const b of blocks) b.o = -1;
+    request();
+  };
+  document.addEventListener('ask:focus', onAsk);
 
   const focus = () => {
     frame = 0;
@@ -109,6 +117,8 @@ export function initReveal() {
         observer?.unobserve(block.el);
         reveal(block, 0);
       }
+      // Ask's focus mode owns the page's opacity while it shows a block.
+      if (paused) return;
       const centre = r.top + r.height / 2;
       const gap = centre < line ? (line - centre) * (1 - atStart) : centre - line;
       const d = gap / (0.5 * vh);
@@ -202,6 +212,7 @@ export function initReveal() {
 
   return () => {
     alive = false;
+    document.removeEventListener('ask:focus', onAsk);
     observer?.disconnect();
     cancelAnimationFrame(frame);
     clearTimeout(resizeTimer);

@@ -152,7 +152,8 @@ export function initMapStage(stage: HTMLElement, map: HTMLElement, handle: HTMLE
       snapping = false;
       return;
     }
-    if (dragging || extra !== 0 || !goingDown || reduce.matches) return;
+    // Never fights Ask's own scroll to a block.
+    if (dragging || extra !== 0 || !goingDown || reduce.matches || document.documentElement.hasAttribute('data-ask-focus')) return;
     const max = document.documentElement.scrollHeight - innerHeight;
     const left = max - scrollY;
     if (left > END_ZONE && left <= innerHeight * SNAP_ZONE) {
