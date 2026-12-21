@@ -9,7 +9,7 @@ const external = [
 ];
 ---
 
-<div class="contact" data-ask-split>
+<div class="contact" data-ask-split transition:persist="contact">
   <button
     type="button"
     class="trigger ui-link"
@@ -45,8 +45,10 @@ const external = [
 <style>
   .contact {
     position: fixed;
+    /* The shell's left edge: Contact lives outside it, so the shell can move without it */
+    left: max(var(--bp-pad), calc((100% - var(--shell)) / 2));
     bottom: var(--s-40);
-    z-index: 2;
+    z-index: 3;
     font-size: var(--fs-xs);
     line-height: var(--lh-ui);
   }

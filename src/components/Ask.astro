@@ -211,8 +211,9 @@ import { askCopy, askImages, questions, rules } from '../data/ask';
     display: none;
   }
 
+  /* The fog (#ask-fog) is the veil */
   .pop::backdrop {
-    background: var(--c-veil);
+    background: none;
   }
 
   /* The open mascot sits on the panel's top edge, which cuts it: --ask-peek-open shows above */
@@ -572,68 +573,6 @@ import { askCopy, askImages, questions, rules } from '../data/ask';
     }
   }
 
-  /* Wake-up: the head hops as the wave leaves it */
-  .peek[data-jump] {
-    transform-origin: 50% 100%;
-    animation: ask-jump var(--t-ask-jump) var(--ease) 1;
-  }
-
-  /* Wake-up wave: a sharp ring of blurred, brighter page that grows from the mascot, with a thin orange edge.
-     Created and removed by ask.ts; --ask-wave-x/y/end are set there. */
-  @property --ask-wave-r {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-  }
-
-  :global(.ask-wave) {
-    position: fixed;
-    inset: 0;
-    z-index: var(--ask-wave-z);
-    pointer-events: none;
-    background: radial-gradient(
-      circle at var(--ask-wave-x) var(--ask-wave-y),
-      transparent calc(var(--ask-wave-r) - var(--ask-wave-edge)),
-      var(--c-ask-wave-edge) calc(var(--ask-wave-r) - var(--ask-wave-edge)),
-      var(--c-ask-wave-edge) var(--ask-wave-r),
-      transparent var(--ask-wave-r)
-    );
-    -webkit-backdrop-filter: blur(var(--ask-wave-blur)) brightness(var(--ask-wave-bright));
-    backdrop-filter: blur(var(--ask-wave-blur)) brightness(var(--ask-wave-bright));
-    -webkit-mask-image: radial-gradient(
-      circle at var(--ask-wave-x) var(--ask-wave-y),
-      transparent calc(var(--ask-wave-r) - var(--ask-wave-ring)),
-      #000 calc(var(--ask-wave-r) - var(--ask-wave-ring)),
-      #000 var(--ask-wave-r),
-      transparent var(--ask-wave-r)
-    );
-    mask-image: radial-gradient(
-      circle at var(--ask-wave-x) var(--ask-wave-y),
-      transparent calc(var(--ask-wave-r) - var(--ask-wave-ring)),
-      #000 calc(var(--ask-wave-r) - var(--ask-wave-ring)),
-      #000 var(--ask-wave-r),
-      transparent var(--ask-wave-r)
-    );
-    animation:
-      ask-wave-grow var(--t-ask-wave) var(--ease-ask-wave) forwards,
-      ask-wave-fade var(--t-ask-wave-fade) linear calc(var(--t-ask-wave) - var(--t-ask-wave-fade)) forwards;
-  }
-
-  @keyframes ask-wave-grow {
-    from {
-      --ask-wave-r: 0px;
-    }
-    to {
-      --ask-wave-r: var(--ask-wave-end);
-    }
-  }
-
-  @keyframes ask-wave-fade {
-    to {
-      opacity: 0;
-    }
-  }
-
   @keyframes ask-jump {
     0% {
       transform: none;
@@ -673,8 +612,7 @@ import { askCopy, askImages, questions, rules } from '../data/ask';
   @media (prefers-reduced-motion: reduce) {
     .breathe,
     .anim[data-anim],
-    .guide-jump[data-anim],
-    .peek[data-jump] {
+    .guide-jump[data-anim] {
       animation: none;
     }
 

@@ -119,13 +119,18 @@
   --ask-guide-gap: 16px;
   --ask-guide-bubble-w: 260px;
   --ask-guide-bubble-min: 200px;
-  /* Ask wake-up wave (first open of the session) */
-  --ask-wave-z: 3;
-  --ask-wave-ring: 80px;
-  --ask-wave-edge: 1.5px;
-  --ask-wave-blur: 3px;
-  --ask-wave-bright: 1.06;
-  --c-ask-wave-edge: rgb(255 79 26 / 0.15);
+  /* Ask opening, "Signature": ripple, fog, mist (ask-signature.ts) */
+  --ask-fog-z: 3;
+  --c-ask-fog: rgb(255 255 255 / 0.34);
+  --ask-fog-filter: blur(8px) brightness(1.04) saturate(0.85);
+  --ask-wave-rise: 28px;
+  --ask-wave-reach: 200px;
+  --ask-wave-soft: 220px;
+  --ask-wave-strength: 34;
+  --ask-back: 0.985;
+  --ask-press: 1.14, 0.8;
+  --ask-mist-clear: 70px;
+  --ask-mist-edge: 190px;
 
   /* Radius */
   --r-xs: 5px;
@@ -178,7 +183,13 @@
   --t-ask-focus-out: 200ms;
   --t-ask-travel: 450ms;
   --t-ask-return: 200ms;
-  --t-ask-wave: 1100ms;
-  --t-ask-wave-fade: 300ms;
-  --ease-ask-wave: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ask-wave: 1000ms;
+  /* Shares of --ask-wave: when the page steps back, and the latest the panel opens */
+  --ask-back-at: 0.18;
+  --ask-panel-latest: 0.6;
+  --t-ask-back: 450ms;
+  --t-ask-press: 220ms;
+  --ease-ask-press: cubic-bezier(0.3, 0, 0.2, 1);
+  --t-ask-retract: 360ms;
+  --t-ask-fog: 200ms;
 }

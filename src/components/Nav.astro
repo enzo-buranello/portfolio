@@ -1,6 +1,5 @@
 ---
 import BackButton from './BackButton.astro';
-import Contact from './Contact.astro';
 import { getProjects, getSections, projectUrl } from '../lib/work';
 import { navState } from '../lib/nav-state';
 import { withBase } from '../lib/url';
@@ -54,7 +53,6 @@ const current = (on: boolean) => (on ? 'page' : undefined);
       </ul>
     </nav>
   </div>
-  <Contact />
 </aside>
 
 <style>

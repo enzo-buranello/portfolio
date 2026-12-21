@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { ClientRouter, fade } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
+import Contact from '../components/Contact.astro';
 import CardCursor from '../components/CardCursor.astro';
 import Ask from '../components/Ask.astro';
 import { site } from '../data/site';
@@ -43,7 +44,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </div>
     <div class="fog fog-top" aria-hidden="true"></div>
     <div class="fog fog-bottom" aria-hidden="true"></div>
+    <Contact />
     <CardCursor />
+    <!-- Ask's opening: the ripple that bends .shell, and the fog under the mascot and the panel (ask-signature.ts) -->
+    <svg class="ask-ripple" width="0" height="0" aria-hidden="true" transition:persist="ask-ripple">
+      <filter
+        id="ask-ripple"
+        filterUnits="userSpaceOnUse"
+        primitiveUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="4000"
+        height="4000"
+        color-interpolation-filters="sRGB"
+      >
+        <feFlood flood-color="rgb(128,128,128)" result="n"></feFlood>
+        <feImage id="ask-ripple-map" preserveAspectRatio="none" x="0" y="0" width="1" height="1" result="img"></feImage>
+        <feComposite in="img" in2="n" operator="over" result="map"></feComposite>
+        <feDisplacementMap id="ask-ripple-disp" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"
+        ></feDisplacementMap>
+      </filter>
+    </svg>
+    <div id="ask-fog" aria-hidden="true" transition:persist="ask-fog"></div>
     <Ask />
     <script>
       import { initReveal } from '../scripts/reveal';

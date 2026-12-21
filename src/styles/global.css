@@ -121,6 +121,8 @@ a:hover {
   grid-template-columns: minmax(var(--nav-col-min), var(--nav-col)) minmax(0, var(--col));
   max-width: var(--shell);
   margin-inline: auto;
+  /* Steps back while Ask is open */
+  transition: transform var(--t-ask-back) var(--ease);
 }
 
 .page {
@@ -251,6 +253,22 @@ body[data-resizing] * {
   .fog-bottom {
     height: var(--fog-bottom-m);
   }
+}
+
+/* Ask's opening: opacity and mask are driven by ask-signature.ts */
+.ask-ripple {
+  position: absolute;
+}
+
+#ask-fog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ask-fog-z);
+  pointer-events: none;
+  opacity: 0;
+  background: var(--c-ask-fog);
+  -webkit-backdrop-filter: var(--ask-fog-filter);
+  backdrop-filter: var(--ask-fog-filter);
 }
 
 /* Reveal: arrival (words / children) + reading focus (block opacity, set in JS) */
